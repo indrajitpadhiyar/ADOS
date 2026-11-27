@@ -84,3 +84,9 @@ services:
         value: v19.0
       - key: META_REDIRECT_URI
         sync: false
+      - key: SNAPCHAT_CLIENT_ID
+        sync: false
+      - key: SNAPCHAT_CLIENT_SECRET
+        sync: false
+      - key: SNAPCHAT_REDIRECT_URI
+        value: https://adosbackend.onrender.com/api/v1/snapchat/callback

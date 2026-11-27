@@ -180,6 +180,22 @@ const envSchema = z.object({
               ? "https://adosbackend.onrender.com/api/v1/meta/callback"
               : "http://localhost:5000/api/v1/meta/callback"),
     ),
+  SNAPCHAT_CLIENT_ID: z
+    .string()
+    .optional()
+    .default(process.env.SNAPCHAT_CLIENT_ID || ""),
+  SNAPCHAT_CLIENT_SECRET: z
+    .string()
+    .optional()
+    .default(process.env.SNAPCHAT_CLIENT_SECRET || ""),
+  SNAPCHAT_REDIRECT_URI: z
+    .string()
+    .default(
+      process.env.SNAPCHAT_REDIRECT_URI ||
+        (process.env.NODE_ENV === "production"
+          ? "https://adosbackend.onrender.com/api/v1/snapchat/callback"
+          : "http://localhost:5000/api/v1/snapchat/callback"),
+    ),
   ENCRYPTION_KEY: z
     .string()
     .optional()

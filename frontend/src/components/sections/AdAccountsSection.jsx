@@ -23,6 +23,7 @@ export default function AdAccountsSection() {
   const [activeTab, setActiveTab] = useState("accounts"); // 'accounts' | 'google-analytics'
   const [googleStatus, setGoogleStatus] = useState(null);
   const [metaStatus, setMetaStatus] = useState(null);
+  const [snapchatStatus, setSnapchatStatus] = useState(null);
 
   // Meta accounts state
   const [metaAccounts, setMetaAccounts] = useState([]);
@@ -38,6 +39,13 @@ export default function AdAccountsSection() {
   const [isSavingGoogleAccounts, setIsSavingGoogleAccounts] = useState(false);
   const [googleAccountsError, setGoogleAccountsError] = useState(null);
 
+  // Snapchat accounts state
+  const [snapchatAccounts, setSnapchatAccounts] = useState([]);
+  const [selectedSnapchatIds, setSelectedSnapchatIds] = useState(new Set());
+  const [isSnapchatAccountsLoading, setIsSnapchatAccountsLoading] = useState(false);
+  const [isSavingSnapchatAccounts, setIsSavingSnapchatAccounts] = useState(false);
+  const [snapchatAccountsError, setSnapchatAccountsError] = useState(null);
+
   const [isLoading, setIsLoading] = useState(true);
   const [toastMessage, setToastMessage] = useState(null);
   const [isSyncing, setIsSyncing] = useState(false);
@@ -47,6 +55,7 @@ export default function AdAccountsSection() {
   });
   const [tokenModal, setTokenModal] = useState({
     open: false,
+    platform: "meta", // "meta" | "snapchat"
     token: "",
     isSubmitting: false,
     error: null,
@@ -58,6 +67,17 @@ export default function AdAccountsSection() {
     isSubmitting: false,
     error: null,
   });
+
+  const isProd =
+    typeof window !== "undefined" &&
+    !window.location.hostname.includes("localhost") &&
+    !window.location.hostname.includes("127.0.0.1");
+  const defaultApiUrl = isProd
+    ? "https://adosbackend.onrender.com/api/v1"
+    : "http://localhost:5000/api/v1";
+  const snapchatProdRedirectUri = "https://adosbackend.onrender.com/api/v1/snapchat/callback";
+  const snapchatLocalRedirectUri = "http://localhost:5000/api/v1/snapchat/callback";
+  const snapchatRedirectUri = isProd ? snapchatProdRedirectUri : snapchatLocalRedirectUri;
 
   const showToast = (msg) => {
     setToastMessage(msg);
@@ -85,25 +105,41 @@ export default function AdAccountsSection() {
         `Meta Ads error: ${decodeURIComponent(params.get("meta_ads_error"))}`,
       );
       window.history.replaceState({}, document.title, window.location.pathname);
+    } else if (params.get("snapchat_success") === "true") {
+      showToast("Snapchat Ads account authorized and connected successfully!");
+      window.history.replaceState({}, document.title, window.location.pathname);
+    } else if (params.get("snapchat_error")) {
+      showToast(
+        `Snapchat error: ${decodeURIComponent(params.get("snapchat_error"))}`,
+      );
+      window.history.replaceState({}, document.title, window.location.pathname);
     }
   }, []);
 
   const loadStatuses = async () => {
     try {
       setIsLoading(true);
-      const [gRes, mRes] = await Promise.all([
+      const [gRes, mRes, sRes] = await Promise.all([
         api
           .getGoogleAdsStatus()
           .catch((err) => ({ isConnected: false, error: err.message })),
         api
           .getMetaAdsStatus()
           .catch((err) => ({ isConnected: false, error: err.message })),
+        api
+          .getSnapchatStatus()
+          .catch((err) => ({ isConnected: false, error: err.message })),
       ]);
       setGoogleStatus(gRes);
       setMetaStatus(mRes);
+      setSnapchatStatus(sRes);
 
       if (mRes?.isConnected) {
         await loadMetaAccounts();
+      }
+
+      if (sRes?.isConnected) {
+        await loadSnapchatAccounts();
       }
 
       if (gRes?.isConnected) {
@@ -171,6 +207,27 @@ export default function AdAccountsSection() {
     }
   };
 
+  const loadSnapchatAccounts = async () => {
+    try {
+      setIsSnapchatAccountsLoading(true);
+      setSnapchatAccountsError(null);
+      const accounts = await api.getSnapchatAccounts();
+      if (Array.isArray(accounts)) {
+        setSnapchatAccounts(accounts);
+        const selected = new Set(
+          accounts.filter((a) => a.selected).map((a) => a.id)
+        );
+        setSelectedSnapchatIds(selected);
+      }
+    } catch (err) {
+      setSnapchatAccountsError(
+        err.message || "Failed to load accessible Snapchat ad accounts.",
+      );
+    } finally {
+      setIsSnapchatAccountsLoading(false);
+    }
+  };
+
   // Google OAuth Initiation
   const handleConnectGoogle = async (customRedirectUri) => {
     try {
@@ -203,7 +260,27 @@ export default function AdAccountsSection() {
     }
   };
 
-  // Connect via Direct Developer Token
+  // Snapchat OAuth Initiation
+  const handleConnectSnapchat = async (customRedirectUri) => {
+    try {
+      const returnUrl =
+        typeof window !== "undefined"
+          ? `${window.location.origin}/ad-accounts`
+          : undefined;
+      const params = { returnUrl };
+      if (typeof customRedirectUri === "string" && customRedirectUri) {
+        params.redirectUri = customRedirectUri;
+      }
+      const data = await api.getSnapchatAuthUrl(params);
+      if (data?.authUrl) {
+        window.location.href = data.authUrl;
+      }
+    } catch (err) {
+      showToast(`Unable to start Snapchat OAuth: ${err.message}`);
+    }
+  };
+
+  // Connect via Direct Developer / API Token
   const handleConnectTokenSubmit = async (e) => {
     e.preventDefault();
     const token = tokenModal.token.trim();
@@ -211,14 +288,21 @@ export default function AdAccountsSection() {
 
     setTokenModal((prev) => ({ ...prev, isSubmitting: true, error: null }));
     try {
-      await api.connectMetaAdsToken(token);
+      if (tokenModal.platform === "snapchat") {
+        await api.connectSnapchatToken(token);
+        showToast("Snapchat Ads connected successfully with API token!");
+      } else {
+        await api.connectMetaAdsToken(token);
+        showToast("Meta Ads connected successfully with access token!");
+      }
+
       setTokenModal({
         open: false,
+        platform: "meta",
         token: "",
         isSubmitting: false,
         error: null,
       });
-      showToast("Meta Ads connected successfully with access token!");
       await loadStatuses();
     } catch (err) {
       setTokenModal((prev) => ({
@@ -346,6 +430,53 @@ export default function AdAccountsSection() {
     }
   };
 
+  // Toggle single Snapchat account selection
+  const handleToggleSnapchatAccount = (accountId) => {
+    setSelectedSnapchatIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(accountId)) {
+        if (next.size <= 1) {
+          showToast("At least one Snapchat Ads account must remain active.");
+          return prev;
+        }
+        next.delete(accountId);
+      } else {
+        next.add(accountId);
+      }
+      return next;
+    });
+  };
+
+  const handleSelectAllSnapchat = () => {
+    const allIds = new Set(snapchatAccounts.map((a) => a.id));
+    setSelectedSnapchatIds(allIds);
+  };
+
+  const handleDeselectAllSnapchat = () => {
+    if (snapchatAccounts.length > 0) {
+      setSelectedSnapchatIds(new Set([snapchatAccounts[0].id]));
+    }
+  };
+
+  // Save selected Snapchat accounts to MongoDB
+  const handleSaveSnapchatSelections = async () => {
+    try {
+      setIsSavingSnapchatAccounts(true);
+      const targetIds = Array.from(selectedSnapchatIds);
+      if (targetIds.length === 0) {
+        throw new Error("Please select at least one Snapchat account.");
+      }
+      const updatedAccounts = await api.selectSnapchatAccounts(targetIds);
+      setSnapchatAccounts(updatedAccounts);
+      showToast(`Saved ${targetIds.length} selected Snapchat account(s).`);
+      await loadStatuses();
+    } catch (err) {
+      showToast(err.message || "Failed to save selected Snapchat accounts.");
+    } finally {
+      setIsSavingSnapchatAccounts(false);
+    }
+  };
+
   // Disconnect handler
   const confirmDisconnect = async () => {
     const platform = disconnectModal.platform;
@@ -362,6 +493,11 @@ export default function AdAccountsSection() {
         setMetaAccounts([]);
         setSelectedMetaIds(new Set());
         showToast("Meta Ads account disconnected.");
+      } else if (platform === "snapchat") {
+        await api.disconnectSnapchat();
+        setSnapchatAccounts([]);
+        setSelectedSnapchatIds(new Set());
+        showToast("Snapchat Ads account disconnected.");
       }
       loadStatuses();
     } catch (err) {
@@ -397,6 +533,8 @@ export default function AdAccountsSection() {
               Disconnect{" "}
               {disconnectModal.platform === "google"
                 ? "Google Ads"
+                : disconnectModal.platform === "snapchat"
+                ? "Snapchat Ads"
                 : "Meta Ads"}
               ?
             </h3>
@@ -426,23 +564,28 @@ export default function AdAccountsSection() {
         </div>
       )}
 
-      {/* Developer Access Token Modal */}
+      {/* Developer Access Token Modal (Meta & Snapchat) */}
       {tokenModal.open && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs">
           <div className="bg-white rounded-2xl p-6 max-w-md w-full shadow-2xl border border-slate-200 space-y-4">
             <div className="flex items-start justify-between">
               <div>
                 <h3 className="text-sm font-bold text-[#0f172a]">
-                  Connect with Access Token
+                  {tokenModal.platform === "snapchat"
+                    ? "Connect Snapchat API Token"
+                    : "Connect with Access Token"}
                 </h3>
                 <p className="text-xs text-slate-400 mt-0.5">
-                  Paste your Meta Developer or Sandbox Access Token
+                  {tokenModal.platform === "snapchat"
+                    ? "Paste your Snapchat Marketing API or S2S JWT Token"
+                    : "Paste your Meta Developer or Sandbox Access Token"}
                 </p>
               </div>
               <button
                 onClick={() =>
                   setTokenModal({
                     open: false,
+                    platform: "meta",
                     token: "",
                     isSubmitting: false,
                     error: null,
@@ -457,7 +600,9 @@ export default function AdAccountsSection() {
             <form onSubmit={handleConnectTokenSubmit} className="space-y-3">
               <div>
                 <label className="text-[11px] font-bold text-slate-700 uppercase tracking-wide">
-                  Meta Access Token:
+                  {tokenModal.platform === "snapchat"
+                    ? "Snapchat API Token / JWT:"
+                    : "Meta Access Token:"}
                 </label>
                 <textarea
                   rows={4}
@@ -468,7 +613,11 @@ export default function AdAccountsSection() {
                       token: e.target.value,
                     }))
                   }
-                  placeholder="EAAUuResl..."
+                  placeholder={
+                    tokenModal.platform === "snapchat"
+                      ? "eyJhbGciOiJIUzI1NiIsImtpZCI6IkNhbnZhc1My..."
+                      : "EAAUuResl..."
+                  }
                   required
                   className="w-full mt-1.5 p-3 rounded-xl border border-slate-200 text-xs font-mono text-slate-800 focus:outline-none focus:border-blue-500 resize-none"
                 />
@@ -482,11 +631,19 @@ export default function AdAccountsSection() {
               )}
 
               <p className="text-[11px] text-slate-400">
-                Note: Ensure the token has the{" "}
-                <code className="bg-slate-100 px-1 py-0.5 rounded text-slate-700">
-                  ads_read
-                </code>{" "}
-                permission in the Meta Developer Console.
+                {tokenModal.platform === "snapchat" ? (
+                  <>
+                    Note: Direct Server-to-Server (S2S) and Marketing API tokens bypass OAuth redirect restrictions and connect directly to your Snapchat ad accounts.
+                  </>
+                ) : (
+                  <>
+                    Note: Ensure the token has the{" "}
+                    <code className="bg-slate-100 px-1 py-0.5 rounded text-slate-700">
+                      ads_read
+                    </code>{" "}
+                    permission in the Meta Developer Console.
+                  </>
+                )}
               </p>
 
               <div className="flex items-center justify-end gap-2.5 pt-2">
@@ -495,6 +652,7 @@ export default function AdAccountsSection() {
                   onClick={() =>
                     setTokenModal({
                       open: false,
+                      platform: "meta",
                       token: "",
                       isSubmitting: false,
                       error: null,
@@ -507,9 +665,17 @@ export default function AdAccountsSection() {
                 <button
                   type="submit"
                   disabled={tokenModal.isSubmitting || !tokenModal.token.trim()}
-                  className="px-4 py-2 rounded-xl bg-[#2563eb] hover:bg-blue-700 text-white text-xs font-semibold shadow-xs disabled:opacity-50 cursor-pointer"
+                  className={`px-4 py-2 rounded-xl text-xs font-semibold shadow-xs disabled:opacity-50 cursor-pointer ${
+                    tokenModal.platform === "snapchat"
+                      ? "bg-amber-400 hover:bg-amber-500 text-slate-950 font-bold"
+                      : "bg-[#2563eb] hover:bg-blue-700 text-white"
+                  }`}
                 >
-                  {tokenModal.isSubmitting ? "Connecting..." : "Connect Token"}
+                  {tokenModal.isSubmitting
+                    ? "Connecting..."
+                    : tokenModal.platform === "snapchat"
+                    ? "Connect Snapchat Token"
+                    : "Connect Token"}
                 </button>
               </div>
             </form>
@@ -700,7 +866,7 @@ export default function AdAccountsSection() {
       ) : (
         <div className="space-y-6">
           {/* Platform Cards Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {/* ================= GOOGLE ADS CARD ================= */}
             <div className="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-2xs flex flex-col justify-between hover:border-slate-300 transition-all">
               <div>
@@ -955,6 +1121,7 @@ export default function AdAccountsSection() {
                         onClick={() =>
                           setTokenModal({
                             open: true,
+                            platform: "meta",
                             token: "",
                             isSubmitting: false,
                             error: null,
@@ -993,6 +1160,7 @@ export default function AdAccountsSection() {
                       onClick={() =>
                         setTokenModal({
                           open: true,
+                          platform: "meta",
                           token: "",
                           isSubmitting: false,
                           error: null,
@@ -1000,6 +1168,205 @@ export default function AdAccountsSection() {
                       }
                       className="px-3 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition-all flex items-center gap-1.5 cursor-pointer"
                       title="Developer / Sandbox Token"
+                    >
+                      <Key className="w-4 h-4 text-slate-500" />
+                      <span>Token</span>
+                    </button>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* ================= SNAPCHAT ADS INTEGRATION CARD ================= */}
+            <div className="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-2xs flex flex-col justify-between hover:border-slate-300 transition-all">
+              <div>
+                <div className="flex items-start justify-between pb-4 border-b border-slate-100">
+                  <div className="flex items-center gap-3">
+                    <PlatformLogo platform="snapchat" size="md" />
+                    <div>
+                      <h3 className="text-base font-extrabold text-[#0f172a]">
+                        Snapchat Ads
+                      </h3>
+                      <p className="text-xs text-slate-400">
+                        Story, Spotlight & Collection Ads
+                      </p>
+                    </div>
+                  </div>
+
+                  <span
+                    className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold ${
+                      snapchatStatus?.isConnected
+                        ? "bg-emerald-50 text-emerald-700 border border-emerald-200/60"
+                        : "bg-slate-100 text-slate-600"
+                    }`}
+                  >
+                    <span
+                      className={`w-1.5 h-1.5 rounded-full ${
+                        snapchatStatus?.isConnected
+                          ? "bg-emerald-500"
+                          : "bg-slate-400"
+                      }`}
+                    />
+                    <span>
+                      {snapchatStatus?.isConnected ? "Connected" : "Not Connected"}
+                    </span>
+                  </span>
+                </div>
+
+                {/* Connection Info */}
+                <div className="py-5 space-y-3.5">
+                  {snapchatStatus?.isConnected ? (
+                    <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-150 space-y-2 text-xs">
+                      {snapchatStatus.organizationName && (
+                        <div className="flex items-center justify-between text-slate-500">
+                          <span>Organization:</span>
+                          <span className="font-bold text-slate-800">
+                            {snapchatStatus.organizationName}
+                          </span>
+                        </div>
+                      )}
+                      <div className="flex items-center justify-between text-slate-500">
+                        <span>User:</span>
+                        <span className="font-bold text-slate-800">
+                          {snapchatStatus.connectedName || snapchatStatus.connectedEmail || "Snapchat User"}
+                        </span>
+                      </div>
+                      <div className="flex items-center justify-between text-slate-500">
+                        <span>Active Accounts:</span>
+                        <span className="font-semibold text-amber-600">
+                          {snapchatStatus.selectedAccountsCount ?? selectedSnapchatIds.size}{" "}
+                          account(s) active
+                        </span>
+                      </div>
+                      <div className="flex items-center justify-between text-slate-500">
+                        <span>Last Synchronized:</span>
+                        <span className="font-semibold text-slate-700">
+                          {snapchatStatus.lastSyncAt
+                            ? new Date(snapchatStatus.lastSyncAt).toLocaleTimeString()
+                            : "Just now"}
+                        </span>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="p-4 rounded-xl bg-slate-50/70 border border-slate-150 text-xs text-slate-500 space-y-2.5 leading-relaxed">
+                      <p>
+                        Connect official Snapchat Marketing API OAuth app to ingest Story, Spotlight, and Collection campaigns.
+                      </p>
+
+                      {/* Snap Redirect URI Helper Box */}
+                      <div className="p-2.5 rounded-xl bg-amber-50/90 border border-amber-200/90 space-y-2">
+                        <div className="flex items-center justify-between text-[11px] font-bold text-amber-900">
+                          <span>Snap Redirect URIs (Add both in Snap App):</span>
+                        </div>
+
+                        <div className="space-y-1">
+                          <div className="flex items-center justify-between text-[10px] text-amber-800 font-semibold">
+                            <span>1. HTTPS Production (Recommended by Snap):</span>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                navigator.clipboard.writeText(snapchatProdRedirectUri);
+                                showToast("Copied HTTPS Snap Redirect URI to clipboard!");
+                              }}
+                              className="text-amber-700 hover:text-amber-950 underline cursor-pointer"
+                            >
+                              Copy
+                            </button>
+                          </div>
+                          <code className="text-[10px] font-mono text-amber-950 block break-all select-all bg-white/90 p-1.5 rounded-lg border border-amber-200">
+                            {snapchatProdRedirectUri}
+                          </code>
+                        </div>
+
+                        <div className="space-y-1">
+                          <div className="flex items-center justify-between text-[10px] text-amber-800 font-semibold">
+                            <span>2. Local Development:</span>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                navigator.clipboard.writeText(snapchatLocalRedirectUri);
+                                showToast("Copied Localhost Snap Redirect URI to clipboard!");
+                              }}
+                              className="text-amber-700 hover:text-amber-950 underline cursor-pointer"
+                            >
+                              Copy
+                            </button>
+                          </div>
+                          <code className="text-[10px] font-mono text-amber-950 block break-all select-all bg-white/90 p-1.5 rounded-lg border border-amber-200">
+                            {snapchatLocalRedirectUri}
+                          </code>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {/* Action Button */}
+              <div className="pt-4 border-t border-slate-100 flex items-center justify-between gap-2">
+                {snapchatStatus?.isConnected ? (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => handleConnectSnapchat()}
+                      className="text-xs font-semibold text-slate-600 hover:text-amber-600 flex items-center gap-1 cursor-pointer"
+                    >
+                      <RefreshCw className="w-3.5 h-3.5" />
+                      <span>Re-authorize</span>
+                    </button>
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setTokenModal({
+                            open: true,
+                            platform: "snapchat",
+                            token: "",
+                            isSubmitting: false,
+                            error: null,
+                          })
+                        }
+                        className="text-xs font-semibold text-slate-500 hover:text-slate-800 flex items-center gap-1 cursor-pointer"
+                        title="Update Snapchat API Token"
+                      >
+                        <Key className="w-3.5 h-3.5" />
+                        <span>Token</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setDisconnectModal({ open: true, platform: "snapchat" })
+                        }
+                        className="px-3 py-1.5 rounded-lg text-xs font-semibold text-red-600 hover:bg-red-50 flex items-center gap-1.5 cursor-pointer transition-colors"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                        <span>Disconnect</span>
+                      </button>
+                    </div>
+                  </>
+                ) : (
+                  <div className="w-full flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => handleConnectSnapchat()}
+                      className="flex-1 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-950 text-xs font-bold transition-all flex items-center justify-center gap-2 cursor-pointer shadow-xs"
+                    >
+                      <PlatformLogo platform="snapchat" size="xs" />
+                      <span>Connect Snapchat Ads</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setTokenModal({
+                          open: true,
+                          platform: "snapchat",
+                          token: "",
+                          isSubmitting: false,
+                          error: null,
+                        })
+                      }
+                      className="px-3 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition-all flex items-center gap-1.5 cursor-pointer"
+                      title="Direct API / S2S Token"
                     >
                       <Key className="w-4 h-4 text-slate-500" />
                       <span>Token</span>
@@ -1395,6 +1762,178 @@ export default function AdAccountsSection() {
                             }`}
                           >
                             {isActive ? "ACTIVE" : account.status || "DISABLED"}
+                          </span>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* ================= SNAPCHAT AD ACCOUNTS SELECTOR ================= */}
+          {snapchatStatus?.isConnected && (
+            <div className="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-2xs space-y-5">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-100">
+                <div>
+                  <div className="flex items-center gap-2">
+                    <PlatformLogo platform="snapchat" size="sm" />
+                    <h3 className="text-base font-extrabold text-[#0f172a]">
+                      Snapchat Advertising Accounts
+                    </h3>
+                  </div>
+                  <p className="text-xs text-slate-400 mt-0.5">
+                    Select one or more Snapchat ad accounts to synchronize with your ADOS analytics engine.
+                  </p>
+                </div>
+
+                <div className="flex items-center gap-2.5 self-start sm:self-auto">
+                  <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200/60">
+                    {selectedSnapchatIds.size} of {snapchatAccounts.length} Selected
+                  </span>
+                  <button
+                    type="button"
+                    onClick={handleSaveSnapchatSelections}
+                    disabled={isSavingSnapchatAccounts}
+                    className="px-4 py-2 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-950 text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer shadow-xs disabled:opacity-50"
+                  >
+                    {isSavingSnapchatAccounts ? (
+                      <>
+                        <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+                        <span>Saving...</span>
+                      </>
+                    ) : (
+                      <>
+                        <Check className="w-3.5 h-3.5" />
+                        <span>Save Selected Accounts</span>
+                      </>
+                    )}
+                  </button>
+                </div>
+              </div>
+
+              {/* Quick Select Controls */}
+              {snapchatAccounts.length > 0 && (
+                <div className="flex items-center justify-between text-xs">
+                  <div className="flex items-center gap-3">
+                    <button
+                      type="button"
+                      onClick={handleSelectAllSnapchat}
+                      className="font-semibold text-amber-700 hover:text-amber-800 cursor-pointer"
+                    >
+                      Select all
+                    </button>
+                    <span className="text-slate-300">•</span>
+                    <button
+                      type="button"
+                      onClick={handleDeselectAllSnapchat}
+                      className="font-semibold text-slate-500 hover:text-slate-700 cursor-pointer"
+                    >
+                      Deselect all
+                    </button>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={loadSnapchatAccounts}
+                    disabled={isSnapchatAccountsLoading}
+                    className="text-slate-500 hover:text-slate-800 flex items-center gap-1 cursor-pointer"
+                  >
+                    <RefreshCw
+                      className={`w-3 h-3 ${isSnapchatAccountsLoading ? "animate-spin" : ""}`}
+                    />
+                    <span>Refresh Accounts</span>
+                  </button>
+                </div>
+              )}
+
+              {/* Error State */}
+              {snapchatAccountsError && (
+                <div className="p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs flex items-center gap-2">
+                  <AlertCircle className="w-4 h-4 shrink-0" />
+                  <span>{snapchatAccountsError}</span>
+                </div>
+              )}
+
+              {/* Loading Skeleton */}
+              {isSnapchatAccountsLoading ? (
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                  {[1, 2, 3].map((i) => (
+                    <div
+                      key={i}
+                      className="p-4 rounded-xl border border-slate-200 bg-slate-50/50 animate-pulse space-y-3"
+                    >
+                      <div className="h-4 bg-slate-200 rounded w-2/3" />
+                      <div className="h-3 bg-slate-200 rounded w-1/2" />
+                      <div className="h-3 bg-slate-200 rounded w-3/4" />
+                    </div>
+                  ))}
+                </div>
+              ) : snapchatAccounts.length === 0 ? (
+                <div className="p-8 text-center rounded-xl bg-slate-50/60 border border-slate-200/80 space-y-2">
+                  <AlertCircle className="w-8 h-8 text-slate-400 mx-auto" />
+                  <h4 className="text-xs font-bold text-slate-700">
+                    No Snapchat Advertising Accounts Discovered
+                  </h4>
+                  <p className="text-[11px] text-slate-400 max-w-sm mx-auto">
+                    No ad accounts were found under your Snapchat organization. Ensure your Snap user has member or admin access to an active ad account.
+                  </p>
+                </div>
+              ) : (
+                /* Account Cards Grid */
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                  {snapchatAccounts.map((account) => {
+                    const isSelected = selectedSnapchatIds.has(account.id);
+                    const isActive = account.status === "ACTIVE";
+
+                    return (
+                      <div
+                        key={account.id}
+                        onClick={() => handleToggleSnapchatAccount(account.id)}
+                        className={`p-4 rounded-xl border transition-all cursor-pointer flex flex-col justify-between ${
+                          isSelected
+                            ? "bg-amber-50/50 border-amber-300 ring-1 ring-amber-300"
+                            : "bg-white border-slate-200 hover:border-slate-300 hover:bg-slate-50/50"
+                        }`}
+                      >
+                        <div className="flex items-start justify-between gap-3">
+                          <div className="space-y-1">
+                            <h4 className="text-xs font-bold text-[#0f172a] leading-tight">
+                              {account.name || "Snapchat Ad Account"}
+                            </h4>
+                            <div className="text-[11px] font-mono text-slate-500">
+                              {account.id}
+                            </div>
+                          </div>
+
+                          <input
+                            type="checkbox"
+                            checked={isSelected}
+                            onChange={() => {}}
+                            className="w-4 h-4 text-amber-500 rounded border-slate-300 focus:ring-amber-400 cursor-pointer"
+                          />
+                        </div>
+
+                        <div className="pt-3 mt-3 border-t border-slate-100 flex items-center justify-between text-[11px]">
+                          <div className="flex items-center gap-1.5">
+                            <span className="font-semibold text-slate-700">
+                              {account.currency || "USD"}
+                            </span>
+                            <span className="text-slate-300">•</span>
+                            <span className="text-slate-500 truncate max-w-[120px]">
+                              {account.timezone || "UTC"}
+                            </span>
+                          </div>
+
+                          <span
+                            className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                              isActive
+                                ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
+                                : "bg-slate-100 text-slate-600"
+                            }`}
+                          >
+                            {account.status || "ACTIVE"}
                           </span>
                         </div>
                       </div>

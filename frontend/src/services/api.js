@@ -442,6 +442,69 @@ export const api = {
     return handleResponse(res);
   },
 
+  // Snapchat Marketing API
+  async connectSnapchatToken(accessToken) {
+    const res = await fetch(`${API_BASE}/snapchat/connect-token`, {
+      method: "POST",
+      headers: getHeaders(),
+      credentials: "include",
+      body: JSON.stringify({ accessToken }),
+    });
+    return handleResponse(res);
+  },
+
+  async getSnapchatStatus() {
+    const res = await fetch(`${API_BASE}/snapchat/status`, {
+      method: "GET",
+      headers: getHeaders(),
+      credentials: "include",
+    });
+    return handleResponse(res);
+  },
+
+  async getSnapchatAuthUrl(params = {}) {
+    const query = new URLSearchParams();
+    if (params.redirectUri) query.append("redirect_uri", params.redirectUri);
+    if (params.returnUrl) query.append("returnUrl", params.returnUrl);
+
+    const qs = query.toString() ? `?${query.toString()}` : "";
+    const res = await fetch(`${API_BASE}/snapchat/auth-url${qs}`, {
+      method: "GET",
+      headers: getHeaders(),
+      credentials: "include",
+    });
+    return handleResponse(res);
+  },
+
+  async getSnapchatAccounts() {
+    const res = await fetch(`${API_BASE}/snapchat/accounts`, {
+      method: "GET",
+      headers: getHeaders(),
+      credentials: "include",
+    });
+    return handleResponse(res);
+  },
+
+  async selectSnapchatAccounts(accountIds) {
+    const targetIds = Array.isArray(accountIds) ? accountIds : [accountIds];
+    const res = await fetch(`${API_BASE}/snapchat/accounts/select`, {
+      method: "POST",
+      headers: getHeaders(),
+      credentials: "include",
+      body: JSON.stringify({ accountIds: targetIds }),
+    });
+    return handleResponse(res);
+  },
+
+  async disconnectSnapchat() {
+    const res = await fetch(`${API_BASE}/snapchat/disconnect`, {
+      method: "POST",
+      headers: getHeaders(),
+      credentials: "include",
+    });
+    return handleResponse(res);
+  },
+
   // Unified Analytics API
   async getAnalyticsOverview(dateRange = "LAST_30_DAYS") {
     const query = new URLSearchParams({ dateRange });
