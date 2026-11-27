@@ -904,8 +904,8 @@ export default function AdAccountsSection() {
                 </div>
 
                 {/* Connection Info */}
-                <div className="py-5 space-y-3.5">
-                  {googleStatus?.isConnected ? (
+                {googleStatus?.isConnected && (
+                  <div className="py-5 space-y-3.5">
                     <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-150 space-y-2 text-xs">
                       {googleStatus.connectedEmail && (
                         <div className="flex items-center justify-between text-slate-500">
@@ -952,22 +952,8 @@ export default function AdAccountsSection() {
                         </span>
                       </div>
                     </div>
-                  ) : (
-                    <div className="p-4 rounded-xl bg-slate-50/70 border border-slate-150 text-xs text-slate-500 space-y-2 leading-relaxed">
-                      <p>
-                        Authorize ADOS via Google Identity with the official Google
-                        Ads API scope (
-                        <code className="bg-slate-200 px-1 py-0.5 rounded text-[11px]">
-                          https://www.googleapis.com/auth/adwords
-                        </code>
-                        ).
-                      </p>
-                      <p className="text-[11px] text-slate-400">
-                        Supports Manager Accounts (MCC), client accounts, multi-currency reporting, and read-only GAQL analytics.
-                      </p>
-                    </div>
-                  )}
-                </div>
+                  </div>
+                )}
               </div>
 
               {/* Action Button */}
@@ -1004,14 +990,33 @@ export default function AdAccountsSection() {
                     </button>
                   </>
                 ) : (
-                  <button
-                    type="button"
-                    onClick={() => handleConnectGoogle()}
-                    className="w-full py-2.5 rounded-xl bg-[#2563eb] hover:bg-blue-700 text-white text-xs font-semibold transition-all flex items-center justify-center gap-2 cursor-pointer shadow-xs"
-                  >
-                    <ShieldCheck className="w-4 h-4" />
-                    <span>Connect Google Ads</span>
-                  </button>
+                  <div className="w-full flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => handleConnectGoogle()}
+                      className="flex-1 py-2.5 rounded-xl bg-[#2563eb] hover:bg-blue-700 text-white text-xs font-semibold transition-all flex items-center justify-center gap-2 cursor-pointer shadow-xs"
+                    >
+                      <ShieldCheck className="w-4 h-4" />
+                      <span>Connect Google Ads</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setLinkTestModal({
+                          open: true,
+                          customerId: "",
+                          managerId: "",
+                          isSubmitting: false,
+                          error: null,
+                        })
+                      }
+                      className="px-3 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition-all flex items-center gap-1.5 cursor-pointer"
+                      title="Link Customer / Test Account ID"
+                    >
+                      <Key className="w-4 h-4 text-slate-500" />
+                      <span>Token</span>
+                    </button>
+                  </div>
                 )}
               </div>
             </div>
@@ -1051,8 +1056,8 @@ export default function AdAccountsSection() {
                 </div>
 
                 {/* Connection Info */}
-                <div className="py-5 space-y-3.5">
-                  {metaStatus?.isConnected ? (
+                {metaStatus?.isConnected && (
+                  <div className="py-5 space-y-3.5">
                     <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-150 space-y-2 text-xs">
                       <div className="flex items-center justify-between text-slate-500">
                         <span>Authenticated User:</span>
@@ -1084,23 +1089,8 @@ export default function AdAccountsSection() {
                         </div>
                       )}
                     </div>
-                  ) : (
-                    <div className="p-4 rounded-xl bg-slate-50/70 border border-slate-150 text-xs text-slate-500 space-y-2 leading-relaxed">
-                      <p>
-                        Connect your Facebook & Instagram ad accounts via official
-                        Meta Login using the Marketing API (
-                        <code className="bg-slate-200 px-1 py-0.5 rounded text-[11px]">
-                          ads_read
-                        </code>
-                        ).
-                      </p>
-                      <p className="text-[11px] text-slate-400">
-                        Provides read-only campaign telemetry, spend pacing, and
-                        ROAS attribution.
-                      </p>
-                    </div>
-                  )}
-                </div>
+                  </div>
+                )}
               </div>
 
               {/* Action Buttons */}
@@ -1214,8 +1204,8 @@ export default function AdAccountsSection() {
                 </div>
 
                 {/* Connection Info */}
-                <div className="py-5 space-y-3.5">
-                  {snapchatStatus?.isConnected ? (
+                {snapchatStatus?.isConnected && (
+                  <div className="py-5 space-y-3.5">
                     <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-150 space-y-2 text-xs">
                       {snapchatStatus.organizationName && (
                         <div className="flex items-center justify-between text-slate-500">
@@ -1247,59 +1237,8 @@ export default function AdAccountsSection() {
                         </span>
                       </div>
                     </div>
-                  ) : (
-                    <div className="p-4 rounded-xl bg-slate-50/70 border border-slate-150 text-xs text-slate-500 space-y-2.5 leading-relaxed">
-                      <p>
-                        Connect official Snapchat Marketing API OAuth app to ingest Story, Spotlight, and Collection campaigns.
-                      </p>
-
-                      {/* Snap Redirect URI Helper Box */}
-                      <div className="p-2.5 rounded-xl bg-amber-50/90 border border-amber-200/90 space-y-2">
-                        <div className="flex items-center justify-between text-[11px] font-bold text-amber-900">
-                          <span>Snap Redirect URIs (Add both in Snap App):</span>
-                        </div>
-
-                        <div className="space-y-1">
-                          <div className="flex items-center justify-between text-[10px] text-amber-800 font-semibold">
-                            <span>1. HTTPS Production (Recommended by Snap):</span>
-                            <button
-                              type="button"
-                              onClick={() => {
-                                navigator.clipboard.writeText(snapchatProdRedirectUri);
-                                showToast("Copied HTTPS Snap Redirect URI to clipboard!");
-                              }}
-                              className="text-amber-700 hover:text-amber-950 underline cursor-pointer"
-                            >
-                              Copy
-                            </button>
-                          </div>
-                          <code className="text-[10px] font-mono text-amber-950 block break-all select-all bg-white/90 p-1.5 rounded-lg border border-amber-200">
-                            {snapchatProdRedirectUri}
-                          </code>
-                        </div>
-
-                        <div className="space-y-1">
-                          <div className="flex items-center justify-between text-[10px] text-amber-800 font-semibold">
-                            <span>2. Local Development:</span>
-                            <button
-                              type="button"
-                              onClick={() => {
-                                navigator.clipboard.writeText(snapchatLocalRedirectUri);
-                                showToast("Copied Localhost Snap Redirect URI to clipboard!");
-                              }}
-                              className="text-amber-700 hover:text-amber-950 underline cursor-pointer"
-                            >
-                              Copy
-                            </button>
-                          </div>
-                          <code className="text-[10px] font-mono text-amber-950 block break-all select-all bg-white/90 p-1.5 rounded-lg border border-amber-200">
-                            {snapchatLocalRedirectUri}
-                          </code>
-                        </div>
-                      </div>
-                    </div>
-                  )}
-                </div>
+                  </div>
+                )}
               </div>
 
               {/* Action Button */}
