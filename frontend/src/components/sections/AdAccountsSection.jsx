@@ -994,9 +994,9 @@ export default function AdAccountsSection() {
                     <button
                       type="button"
                       onClick={() => handleConnectGoogle()}
-                      className="flex-1 py-2.5 rounded-xl bg-[#2563eb] hover:bg-blue-700 text-white text-xs font-semibold transition-all flex items-center justify-center gap-2 cursor-pointer shadow-xs"
+                      className="flex-1 py-2.5 rounded-xl bg-[#1a73e8] hover:bg-[#1557b0] text-white text-xs font-bold transition-all flex items-center justify-center gap-2 cursor-pointer shadow-xs"
                     >
-                      <ShieldCheck className="w-4 h-4" />
+                      <PlatformLogo platform="google" size="xs" />
                       <span>Connect Google Ads</span>
                     </button>
                     <button
@@ -1140,9 +1140,9 @@ export default function AdAccountsSection() {
                     <button
                       type="button"
                       onClick={handleConnectMeta}
-                      className="flex-1 py-2.5 rounded-xl bg-[#2563eb] hover:bg-blue-700 text-white text-xs font-semibold transition-all flex items-center justify-center gap-2 cursor-pointer shadow-xs"
+                      className="flex-1 py-2.5 rounded-xl bg-[#0866ff] hover:bg-[#0055d6] text-white text-xs font-bold transition-all flex items-center justify-center gap-2 cursor-pointer shadow-xs"
                     >
-                      <ShieldCheck className="w-4 h-4" />
+                      <PlatformLogo platform="meta" size="xs" />
                       <span>Connect Meta Ads</span>
                     </button>
                     <button
