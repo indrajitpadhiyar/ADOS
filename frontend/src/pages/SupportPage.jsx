@@ -222,7 +222,12 @@ export default function SupportPage({ user }) {
         {/* Brand Logo */}
         <Link to="/" className="flex items-center group">
           <img
-            src="/ados-logo.png"
+            src="/ados-logo-dark.png"
+            onError={(e) => {
+              e.currentTarget.onerror = null;
+              e.currentTarget.src = "/ados-logo.png";
+              e.currentTarget.classList.add("brightness-0");
+            }}
             alt="ADOS"
             className="h-8 sm:h-9 w-auto object-contain transition-transform group-hover:scale-105 select-none"
           />

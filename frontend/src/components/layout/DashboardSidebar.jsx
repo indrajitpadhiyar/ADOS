@@ -80,7 +80,12 @@ export default function DashboardSidebar({
             className="flex items-center cursor-pointer group transition-all"
           >
             <img
-              src="/ados-logo.png"
+              src="/ados-logo-dark.png"
+              onError={(e) => {
+                e.currentTarget.onerror = null;
+                e.currentTarget.src = "/ados-logo.png";
+                e.currentTarget.classList.add("brightness-0");
+              }}
               alt="ADOS Logo"
               className="h-8 sm:h-9 w-auto object-contain transition-transform duration-200 group-hover:scale-105 select-none"
             />
