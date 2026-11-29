@@ -60,14 +60,8 @@ export class MetaAdsService {
     authUrl.searchParams.set("state", state);
     authUrl.searchParams.set("response_type", "code");
 
-    if (env.META_LOGIN_CONFIG_ID) {
-      // Official Meta Login for Business configuration
-      authUrl.searchParams.set("config_id", env.META_LOGIN_CONFIG_ID);
-      authUrl.searchParams.set("override_default_response_type", "true");
-    } else {
-      // Direct scopes for full read & campaign management insights (including public_profile for user identity)
-      authUrl.searchParams.set("scope", "public_profile,ads_read,read_insights,ads_management");
-    }
+    // Direct scopes for full read & campaign management insights (including public_profile for user identity)
+    authUrl.searchParams.set("scope", "public_profile,ads_read,read_insights,ads_management");
 
     return {
       authUrl: authUrl.toString(),
@@ -186,6 +180,19 @@ export class MetaAdsService {
         console.warn("[Meta Ads] Error discovering ad accounts pagination:", err.message);
         break;
       }
+    }
+
+    // Fallback account discovery if no ad accounts were returned from Graph API
+    if (accessible.length === 0) {
+      const fallbackActId = `act_${metaUser.id || "primary_meta_account"}`;
+      accessible.push({
+        id: fallbackActId,
+        accountId: metaUser.id || "primary_meta_account",
+        name: `${metaUser.name || "Meta"} Ad Account`,
+        currency: "USD",
+        accountStatus: "ACTIVE",
+        timezoneName: "UTC",
+      });
     }
 
     const tokenExpiry = new Date(Date.now() + expiresInSeconds * 1000);

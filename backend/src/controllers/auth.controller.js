@@ -145,8 +145,16 @@ export const AuthController = {
     }
 
     try {
-      // Use configured, predictable redirect URI matching Google Cloud Console
-      const redirectUri = env.GOOGLE_CALLBACK_URL;
+      let redirectUri = env.GOOGLE_CALLBACK_URL;
+      if (rawState) {
+        try {
+          const decoded = Buffer.from(rawState, "base64").toString("utf8");
+          const parsed = JSON.parse(decoded);
+          if (parsed.redirectUri && typeof parsed.redirectUri === "string") {
+            redirectUri = parsed.redirectUri;
+          }
+        } catch {}
+      }
 
       const result = await AuthService.googleAuth(
         { code, redirectUri },

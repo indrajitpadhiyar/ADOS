@@ -235,10 +235,13 @@ export default function AdAccountsSection() {
         typeof window !== "undefined"
           ? `${window.location.origin}/ad-accounts`
           : undefined;
-      const params = { returnUrl };
-      if (typeof customRedirectUri === "string" && customRedirectUri) {
-        params.redirectUri = customRedirectUri;
-      }
+      const redirectUriToUse =
+        typeof customRedirectUri === "string" && customRedirectUri
+          ? customRedirectUri
+          : isProd
+            ? "https://adosbackend.onrender.com/api/v1/google-ads/callback"
+            : "http://localhost:5000/api/v1/google-ads/callback";
+      const params = { returnUrl, redirectUri: redirectUriToUse };
       const data = await api.getGoogleAdsAuthUrl(params);
       if (data?.authUrl) {
         window.location.href = data.authUrl;
@@ -1247,7 +1250,7 @@ export default function AdAccountsSection() {
                   <>
                     <button
                       type="button"
-                      onClick={() => handleConnectSnapchat()}
+                      onClick={() => handleConnectSnapchat(snapchatRedirectUri)}
                       className="text-xs font-semibold text-slate-600 hover:text-amber-600 flex items-center gap-1 cursor-pointer"
                     >
                       <RefreshCw className="w-3.5 h-3.5" />
@@ -1287,7 +1290,7 @@ export default function AdAccountsSection() {
                   <div className="w-full flex items-center gap-2">
                     <button
                       type="button"
-                      onClick={() => handleConnectSnapchat()}
+                      onClick={() => handleConnectSnapchat(snapchatRedirectUri)}
                       className="flex-1 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-950 text-xs font-bold transition-all flex items-center justify-center gap-2 cursor-pointer shadow-xs"
                     >
                       <PlatformLogo platform="snapchat" size="xs" />

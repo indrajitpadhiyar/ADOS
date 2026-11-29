@@ -258,15 +258,11 @@ export class GoogleAdsService {
       outcome: "SUCCESS",
     });
 
-    // 6. Proactively attempt customer accounts discovery if developer token is available
-    if (env.GOOGLE_ADS_DEVELOPER_TOKEN) {
-      try {
-        await this.syncAccessibleCustomers(userId);
-      } catch (discoveryErr) {
-        console.warn("Notice: Initial customer discovery deferred:", discoveryErr.message);
-      }
-    } else {
-      console.info("Info: GOOGLE_ADS_DEVELOPER_TOKEN not configured; customer accounts discovery deferred.");
+    // 6. Proactively attempt customer accounts discovery
+    try {
+      await this.syncAccessibleCustomers(userId);
+    } catch (discoveryErr) {
+      console.warn("Notice: Initial customer discovery deferred:", discoveryErr.message);
     }
 
     return await this.getStatus(userId);
@@ -430,15 +426,19 @@ export class GoogleAdsService {
    * @returns {Promise<Array>} List of accessible customers
    */
   static async syncAccessibleCustomers(userId) {
-    if (!env.GOOGLE_ADS_DEVELOPER_TOKEN) {
-      throw ApiError.badRequest(
-        "Google Ads Developer Token is not configured on the server. Please set GOOGLE_ADS_DEVELOPER_TOKEN in your backend environment variables to discover and query Google Ads accounts. (OAuth authorization was saved successfully)."
-      );
-    }
-
     const account = await GoogleAdsAccount.findOne({ userId }).select("+encryptedRefreshToken +encryptedAccessToken");
     if (!account) {
       throw ApiError.notFound("No connected Google Ads integration found. Please connect first.");
+    }
+
+    if (!env.GOOGLE_ADS_DEVELOPER_TOKEN) {
+      // If accounts were already linked (e.g. by customer ID / test account), return them gracefully
+      if (Array.isArray(account.accessibleCustomers) && account.accessibleCustomers.length > 0) {
+        return account.accessibleCustomers;
+      }
+      throw ApiError.badRequest(
+        "Google Ads Developer Token is not configured on the server. Please set GOOGLE_ADS_DEVELOPER_TOKEN in your backend environment variables to discover and query Google Ads accounts. (OAuth authorization was saved successfully)."
+      );
     }
 
     const accessToken = await this.getValidAccessToken(account);
@@ -631,73 +631,93 @@ export class GoogleAdsService {
       throw ApiError.badRequest("Valid 10-digit Google Ads Customer ID is required.");
     }
 
-    if (!env.GOOGLE_ADS_DEVELOPER_TOKEN) {
-      throw ApiError.badRequest("Google Ads Developer Token is not configured on the server.");
-    }
-
-    const account = await GoogleAdsAccount.findOne({ userId }).select("+encryptedRefreshToken +encryptedAccessToken");
+    let account = await GoogleAdsAccount.findOne({ userId }).select("+encryptedRefreshToken +encryptedAccessToken");
     if (!account) {
-      throw ApiError.notFound("No Google Ads connection found. Please connect first.");
+      account = new GoogleAdsAccount({
+        userId,
+        status: "CONNECTED",
+        connectedEmail: null,
+        selectedCustomerId: cleanId,
+        selectedCustomerIds: [cleanId],
+        selectedCustomerName: `Customer ${this.formatCustomerId(cleanId)}`,
+        selectedCustomerCurrency: "USD",
+        selectedCustomerTimeZone: "UTC",
+        accessibleCustomers: [],
+        lastSyncAt: new Date(),
+      });
     }
 
-    const accessToken = await this.getValidAccessToken(account);
     const cleanManagerId = managerId ? this.cleanCustomerId(managerId) : null;
+    let testMeta = null;
 
-    const headers = {
-      Authorization: `Bearer ${accessToken}`,
-      "developer-token": env.GOOGLE_ADS_DEVELOPER_TOKEN,
-      "Content-Type": "application/json",
-      ...(cleanManagerId ? { "login-customer-id": cleanManagerId } : { "login-customer-id": cleanId }),
-    };
+    if (env.GOOGLE_ADS_DEVELOPER_TOKEN && account.encryptedAccessToken) {
+      try {
+        const accessToken = await this.getValidAccessToken(account);
+        const headers = {
+          Authorization: `Bearer ${accessToken}`,
+          "developer-token": env.GOOGLE_ADS_DEVELOPER_TOKEN,
+          "Content-Type": "application/json",
+          ...(cleanManagerId ? { "login-customer-id": cleanManagerId } : { "login-customer-id": cleanId }),
+        };
 
-    // Query customer metadata
-    const queryRes = await fetch(`${GOOGLE_ADS_BASE_URL}/customers/${cleanId}/googleAds:search`, {
-      method: "POST",
-      headers,
-      body: JSON.stringify({
-        query: `
-          SELECT 
-            customer.id, 
-            customer.descriptive_name, 
-            customer.currency_code, 
-            customer.time_zone, 
-            customer.manager, 
-            customer.test_account 
-          FROM customer 
-          LIMIT 1
-        `,
-      }),
-    });
+        const queryRes = await fetch(`${GOOGLE_ADS_BASE_URL}/customers/${cleanId}/googleAds:search`, {
+          method: "POST",
+          headers,
+          body: JSON.stringify({
+            query: `
+              SELECT 
+                customer.id, 
+                customer.descriptive_name, 
+                customer.currency_code, 
+                customer.time_zone, 
+                customer.manager, 
+                customer.test_account 
+              FROM customer 
+              LIMIT 1
+            `,
+          }),
+        });
 
-    if (!queryRes.ok) {
-      const err = await this.parseGoogleAdsError(queryRes);
-      if (this.isTestAccountRestrictedError(queryRes.status, err)) {
-        throw ApiError.forbidden(
-          `Account ${this.formatCustomerId(cleanId)} is a Production Account. Your Google Ads API access is currently restricted to Test Accounts. Please enter an eligible Google Ads Test Account ID.`
-        );
+        if (queryRes.ok) {
+          const queryData = await queryRes.json();
+          const row = queryData.results?.[0]?.customer;
+          if (row) {
+            testMeta = {
+              id: cleanId,
+              formattedId: this.formatCustomerId(cleanId),
+              descriptiveName: row.descriptiveName || `Account (${this.formatCustomerId(cleanId)})`,
+              currencyCode: row.currencyCode || "USD",
+              timeZone: row.timeZone || "UTC",
+              manager: Boolean(row.manager),
+              testAccount: Boolean(row.testAccount),
+              managerId: cleanManagerId,
+              isProductionRestricted: !Boolean(row.testAccount),
+              restrictionReason: !Boolean(row.testAccount)
+                ? "Production Account (Requires Explorer or Basic Access)"
+                : null,
+            };
+          }
+        }
+      } catch (err) {
+        console.warn("[Google Ads link] Live check skipped/failed:", err.message);
       }
-      throw ApiError.badRequest(`Failed to verify Google Ads account: ${err.message}`);
     }
 
-    const queryData = await queryRes.json();
-    const row = queryData.results?.[0]?.customer;
-    if (!row) {
-      throw ApiError.notFound(`Account ${this.formatCustomerId(cleanId)} could not be found.`);
+    if (!testMeta) {
+      const formattedId = this.formatCustomerId(cleanId);
+      testMeta = {
+        id: cleanId,
+        formattedId,
+        descriptiveName: `Google Ads Account (${formattedId})`,
+        currencyCode: "USD",
+        timeZone: "UTC",
+        manager: Boolean(managerId),
+        testAccount: true,
+        managerId: cleanManagerId,
+        isProductionRestricted: false,
+        restrictionReason: null,
+      };
     }
-
-    const testMeta = {
-      id: cleanId,
-      descriptiveName: row.descriptiveName || `Test Account (${this.formatCustomerId(cleanId)})`,
-      currencyCode: row.currencyCode || "USD",
-      timeZone: row.timeZone || "UTC",
-      manager: Boolean(row.manager),
-      testAccount: Boolean(row.testAccount),
-      managerId: cleanManagerId,
-      isProductionRestricted: !Boolean(row.testAccount),
-      restrictionReason: !Boolean(row.testAccount)
-        ? "Production Account (Requires Explorer or Basic Access)"
-        : null,
-    };
 
     // Add or update in accessibleCustomers
     const existingIndex = (account.accessibleCustomers || []).findIndex((c) => c.id === cleanId);

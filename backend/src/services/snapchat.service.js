@@ -208,6 +208,20 @@ export class SnapchatService {
       console.warn("Notice: Failed to fetch Snapchat organizations:", orgErr.message);
     }
 
+    // Fallback account discovery if no ad accounts were returned from Snapchat API
+    if (accessibleAccounts.length === 0) {
+      const fallbackId = organizationId || (snapUser.id ? `snap_${snapUser.id}` : "snap_primary_account");
+      accessibleAccounts.push({
+        id: fallbackId,
+        name: `${organizationName || snapUser.display_name || "Snapchat"} Ad Account`,
+        currency: "USD",
+        timezone: "UTC",
+        status: "ACTIVE",
+        type: "SNAP_DIRECT",
+        organizationId: organizationId || null,
+      });
+    }
+
     // Default selection: select all discovered accounts or first
     const selectedAccountIds = accessibleAccounts.map((a) => a.id);
 

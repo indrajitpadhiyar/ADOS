@@ -248,11 +248,13 @@ export default function FullPageAuth({ onLoginSuccess }) {
           typeof window !== "undefined"
             ? window.location.origin
             : "https://adoshub.online",
+        redirectUri,
         t: Date.now(),
       };
       state = btoa(JSON.stringify(statePayload));
       if (typeof sessionStorage !== "undefined") {
         sessionStorage.setItem("ados_google_auth_state", state);
+        sessionStorage.setItem("ados_google_redirect_uri", redirectUri);
       }
     } catch {
       state = "eyJvcmlnaW4iOiJodHRwczovL2Fkb3NodWIub25saW5lIn0=";
@@ -425,13 +427,21 @@ export default function FullPageAuth({ onLoginSuccess }) {
     if (authCode) {
       window.history.replaceState({}, document.title, window.location.pathname);
       setIsLoading(true);
+      const savedRedirectUri = typeof sessionStorage !== "undefined"
+        ? sessionStorage.getItem("ados_google_redirect_uri")
+        : null;
+      if (typeof sessionStorage !== "undefined") {
+        sessionStorage.removeItem("ados_google_redirect_uri");
+      }
+      const redirectUriToUse = savedRedirectUri || `${window.location.origin}/auth`;
+
       fetch(`${API_BASE_URL}/google`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         credentials: "include",
         body: JSON.stringify({
           code: authCode,
-          redirectUri: `${window.location.origin}/auth`,
+          redirectUri: redirectUriToUse,
         }),
       })
         .then((res) => res.json())

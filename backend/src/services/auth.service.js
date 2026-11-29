@@ -656,17 +656,75 @@ export const AuthService = {
         googleUser = tokenInfo;
       }
     } else if (code) {
-      const client = new OAuth2Client(
-        env.GOOGLE_CLIENT_ID || env.GOOGLE_ADS_CLINT_ID,
-        env.GOOGLE_CLIENT_SECRET || env.GOOGLE_ADS_CLINT_SCRIPT,
-        redirectUri || env.GOOGLE_CALLBACK_URL || "postmessage"
+      const clientId = env.GOOGLE_CLIENT_ID || env.GOOGLE_ADS_CLINT_ID;
+      const clientSecret = env.GOOGLE_CLIENT_SECRET || env.GOOGLE_ADS_CLINT_SCRIPT;
+
+      const candidateUris = Array.from(
+        new Set(
+          [
+            redirectUri,
+            env.GOOGLE_CALLBACK_URL,
+            "https://adosbackend.onrender.com/auth",
+            "https://adosbackend.onrender.com/api/v1/auth/callback",
+            "https://adoshub.online/auth",
+            "http://localhost:5173/auth",
+            "http://localhost:5000/auth",
+            "http://localhost:5000/api/v1/auth/callback",
+            "postmessage",
+          ].filter(Boolean)
+        )
       );
+
+      let lastError = null;
+      let tokens = null;
+
+      for (const uri of candidateUris) {
+        try {
+          const client = new OAuth2Client(clientId, clientSecret, uri);
+          const res = await client.getToken(code);
+          if (res?.tokens) {
+            tokens = res.tokens;
+            console.log(`[Google Auth] Successfully exchanged code using redirectUri: "${uri}"`);
+            break;
+          }
+        } catch (err) {
+          lastError = err;
+          const errMsg = err?.message || "";
+          const errData = JSON.stringify(err?.response?.data || "");
+          if (
+            errMsg.includes("redirect_uri_mismatch") ||
+            errData.includes("redirect_uri_mismatch")
+          ) {
+            continue;
+          }
+          if (
+            errMsg.includes("invalid_grant") ||
+            errData.includes("invalid_grant")
+          ) {
+            break;
+          }
+        }
+      }
+
+      if (!tokens) {
+        console.error(
+          "[Google Auth] Code exchange failed across all redirect URIs:",
+          lastError?.message,
+          lastError?.response?.data || ""
+        );
+        throw ApiError.unauthorized(
+          lastError?.response?.data?.error_description ||
+            lastError?.message ||
+            "Failed to exchange Google authorization code."
+        );
+      }
+
       try {
-        const { tokens } = await client.getToken(code);
         if (tokens.id_token) {
+          const client = new OAuth2Client(clientId, clientSecret);
           const ticket = await client.verifyIdToken({
             idToken: tokens.id_token,
-            audience: [env.GOOGLE_CLIENT_ID, env.GOOGLE_ADS_CLINT_ID].filter(Boolean),
+            audience: [clientId].filter(Boolean),
           });
           googleUser = ticket.getPayload();
         } else if (tokens.access_token) {
@@ -675,8 +733,18 @@ export const AuthService = {
           });
           if (res.ok) googleUser = await res.json();
         }
-      } catch (err) {
-        throw ApiError.unauthorized("Failed to exchange Google authorization code.");
+      } catch (tokenVerifyErr) {
+        if (tokens.id_token) {
+          try {
+            const res = await fetch(`https://oauth2.googleapis.com/tokeninfo?id_token=${tokens.id_token}`);
+            if (res.ok) {
+              googleUser = await res.json();
+            }
+          } catch {}
+        }
+        if (!googleUser) {
+          throw ApiError.unauthorized("Failed to verify identity from Google tokens.");
+        }
       }
     } else if (accessToken) {
       const res = await fetch("https://www.googleapis.com/oauth2/v3/userinfo", {
