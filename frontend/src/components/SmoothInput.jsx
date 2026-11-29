@@ -34,6 +34,7 @@ export default function SmoothInput({
   placeholder,
   required = false,
   className = "",
+  leftIcon = null,
   rightElement = null,
   onEnterNext,
   inputRef: externalRef,
@@ -139,6 +140,11 @@ export default function SmoothInput({
 
   return (
     <div className="relative w-full flex items-center">
+      {leftIcon && (
+        <div className="absolute left-4 z-10 flex items-center justify-center pointer-events-none text-slate-500/80">
+          {leftIcon}
+        </div>
+      )}
       <input
         ref={inputRef}
         type={type}
@@ -154,9 +160,9 @@ export default function SmoothInput({
         placeholder={placeholder}
         required={required}
         autoComplete={autoComplete}
-        className={`w-full px-5 py-3.5 rounded-full border border-slate-200 text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:border-[#9ed84f] focus:ring-2 focus:ring-[#9ed84f]/25 transition-all bg-white shadow-sm smooth-caret-input ${
-          rightElement ? "pr-12" : ""
-        } ${className}`}
+        className={`w-full py-3.5 rounded-2xl border border-white/80 text-[14px] text-slate-800 placeholder:text-slate-400/85 focus:outline-none focus:border-[#ff5e1e]/80 focus:bg-white/85 focus:ring-4 focus:ring-[#ff5e1e]/15 transition-all duration-200 bg-white/60 backdrop-blur-md shadow-[inset_0_1px_2px_rgba(255,255,255,0.6),0_2px_8px_rgba(0,0,0,0.04)] smooth-caret-input ${
+          leftIcon ? "pl-11" : "px-5"
+        } ${rightElement ? "pr-12" : "pr-5"} ${className}`}
         {...props}
       />
 
@@ -171,8 +177,8 @@ export default function SmoothInput({
             transform: "translateY(-50%)",
             width: "2px",
             height: "18px",
-            backgroundColor: "#4c7c1b",
-            boxShadow: "0 0 6px rgba(158, 216, 79, 0.75)",
+            backgroundColor: "#ff5e1e",
+            boxShadow: "0 0 8px rgba(255, 94, 30, 0.7)",
             transition: isReady
               ? "left 0.12s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.15s ease"
               : "none",
@@ -183,7 +189,7 @@ export default function SmoothInput({
 
       {/* Optional Right Action (e.g. Eye toggle or match icon) */}
       {rightElement && (
-        <div className="absolute right-4 flex items-center gap-2">
+        <div className="absolute right-3.5 z-10 flex items-center gap-1.5">
           {rightElement}
         </div>
       )}

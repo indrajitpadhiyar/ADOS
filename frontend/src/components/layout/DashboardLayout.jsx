@@ -11,6 +11,10 @@ import {
   LogOut,
   User,
   Check,
+  X,
+  Clock,
+  CheckCheck,
+  Sparkles,
 } from "lucide-react";
 import DashboardSidebar from "./DashboardSidebar";
 
@@ -41,9 +45,46 @@ export default function DashboardLayout({
   const [isUserMenuOpen, setIsUserMenuOpen] = useState(false);
   const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
 
+  // Live Notifications State
+  const [notifications, setNotifications] = useState([
+    {
+      id: "notif-1",
+      title: "Connected Accounts Synced",
+      message: "Google Ads & Meta Ads telemetry metrics were refreshed successfully.",
+      time: "2m ago",
+      read: false,
+      type: "success",
+    },
+    {
+      id: "notif-2",
+      title: "Snapchat Marketing API Ready",
+      message: "Snapchat integration endpoint is active and ready for live campaign sync.",
+      time: "45m ago",
+      read: false,
+      type: "info",
+    },
+    {
+      id: "notif-3",
+      title: "Budget Pacing Normal",
+      message: "All active campaigns are spending within the allocated daily budgets.",
+      time: "2h ago",
+      read: true,
+      type: "neutral",
+    },
+  ]);
+
+  const unreadCount = notifications.filter((n) => !n.read).length;
+
+  const handleMarkAllRead = () => {
+    setNotifications((prev) => prev.map((n) => ({ ...n, read: true })));
+  };
+
+  const handleDismissNotification = (id) => {
+    setNotifications((prev) => prev.filter((n) => n.id !== id));
+  };
+
   const dateMenuRef = useRef(null);
   const userMenuRef = useRef(null);
-  const notifMenuRef = useRef(null);
 
   useEffect(() => {
     const handleClickOutside = (event) => {
@@ -52,9 +93,6 @@ export default function DashboardLayout({
       }
       if (userMenuRef.current && !userMenuRef.current.contains(event.target)) {
         setIsUserMenuOpen(false);
-      }
-      if (notifMenuRef.current && !notifMenuRef.current.contains(event.target)) {
-        setIsNotificationsOpen(false);
       }
     };
 
@@ -93,6 +131,9 @@ export default function DashboardLayout({
       case "settings":
         navigate("/settings");
         break;
+      case "notifications":
+        setIsNotificationsOpen(true);
+        break;
       default:
         navigate("/dashboard");
     }
@@ -130,6 +171,10 @@ export default function DashboardLayout({
         user={user || { name: "Advertiser" }}
         isOpenMobile={isMobileSidebarOpen}
         onCloseMobile={() => setIsMobileSidebarOpen(false)}
+        notifications={notifications}
+        unreadCount={unreadCount}
+        onOpenNotifications={() => setIsNotificationsOpen(true)}
+        onDismissNotification={handleDismissNotification}
       />
 
       {/* 2. MAIN APP CANVAS */}
@@ -205,39 +250,16 @@ export default function DashboardLayout({
                 </AnimatePresence>
               </div>
 
-              {/* Notification Bell */}
-              <div className="relative" ref={notifMenuRef}>
-                <button
-                  type="button"
-                  onClick={() => setIsNotificationsOpen(!isNotificationsOpen)}
-                  className="p-2 sm:p-2.5 rounded-full hover:bg-slate-100 text-slate-600 relative cursor-pointer transition-colors"
-                  aria-label="View notifications"
-                >
-                  <Bell className="w-4 h-4" />
-                  <span className="w-2 h-2 rounded-full bg-red-500 absolute top-1.5 right-1.5 ring-2 ring-white" />
-                </button>
-
-                <AnimatePresence>
-                  {isNotificationsOpen && (
-                    <motion.div
-                      initial={{ opacity: 0, y: 6 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: 6 }}
-                      transition={{ duration: 0.15 }}
-                      className="absolute right-0 mt-1.5 w-72 bg-white rounded-2xl shadow-xl border border-slate-150 p-3 z-50 text-xs"
-                    >
-                      <div className="flex items-center justify-between pb-2 border-b border-slate-100 font-bold text-slate-800">
-                        <span>Notifications</span>
-                        <span className="text-[10px] text-blue-600 font-semibold cursor-pointer">Mark read</span>
-                      </div>
-                      <div className="py-2.5 space-y-2 text-slate-600 text-[11px]">
-                        <p className="font-semibold text-slate-800">Connected Accounts Synced</p>
-                        <p className="text-slate-400">All live telemetry metrics were refreshed successfully.</p>
-                      </div>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-              </div>
+              {/* Notification Bell (Red dot removed per user instruction) */}
+              <button
+                type="button"
+                onClick={() => setIsNotificationsOpen(true)}
+                className="p-2 sm:p-2.5 rounded-full hover:bg-slate-100 text-slate-600 relative cursor-pointer transition-colors"
+                aria-label="View notifications"
+                title="Notifications"
+              >
+                <Bell className="w-4 h-4" />
+              </button>
 
               {/* User Profile Pill */}
               <div className="relative" ref={userMenuRef}>
@@ -318,6 +340,139 @@ export default function DashboardLayout({
           </motion.div>
         </main>
       </div>
+
+      {/* 3. ANIMATED SLIDE-OUT NOTIFICATION SIDEBAR DRAWER */}
+      <AnimatePresence>
+        {isNotificationsOpen && (
+          <div className="fixed inset-0 z-50 overflow-hidden">
+            {/* Backdrop Blur Overlay */}
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.2 }}
+              onClick={() => setIsNotificationsOpen(false)}
+              className="fixed inset-0 bg-slate-900/25 backdrop-blur-xs cursor-pointer"
+            />
+
+            {/* Sliding Sidebar Drawer with Spring Animation */}
+            <motion.aside
+              initial={{ x: "100%", opacity: 0 }}
+              animate={{ x: 0, opacity: 1 }}
+              exit={{ x: "100%", opacity: 0 }}
+              transition={{ type: "spring", stiffness: 350, damping: 32 }}
+              className="fixed top-0 right-0 h-full w-full max-w-sm sm:max-w-md bg-white shadow-2xl border-l border-slate-200/90 z-50 flex flex-col justify-between overflow-hidden"
+            >
+              {/* Drawer Header */}
+              <div className="p-4 sm:p-5 border-b border-slate-100 flex items-center justify-between bg-slate-50/70">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-8 h-8 rounded-xl bg-blue-100 text-blue-600 flex items-center justify-center shadow-2xs">
+                    <Bell className="w-4 h-4" />
+                  </div>
+                  <div>
+                    <h3 className="font-bold text-slate-900 text-sm flex items-center gap-2">
+                      <span>Notifications</span>
+                      {unreadCount > 0 && (
+                        <span className="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-blue-600 text-white leading-none">
+                          {unreadCount}
+                        </span>
+                      )}
+                    </h3>
+                    <p className="text-[11px] text-slate-500">Live platform alerts & campaign syncs</p>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-1.5">
+                  {unreadCount > 0 && (
+                    <button
+                      onClick={handleMarkAllRead}
+                      className="text-xs font-semibold text-blue-600 hover:text-blue-800 transition-colors cursor-pointer px-2 py-1 rounded-lg hover:bg-blue-50 flex items-center gap-1"
+                      title="Mark all as read"
+                    >
+                      <CheckCheck className="w-3.5 h-3.5" />
+                      <span>Mark all read</span>
+                    </button>
+                  )}
+                  <button
+                    onClick={() => setIsNotificationsOpen(false)}
+                    className="p-1.5 rounded-xl hover:bg-slate-200/70 text-slate-400 hover:text-slate-700 transition-colors cursor-pointer"
+                    aria-label="Close notification panel"
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+
+              {/* Notification Cards List with Staggered Entrance Animations */}
+              <div className="flex-1 overflow-y-auto p-4 space-y-3">
+                {notifications.length === 0 ? (
+                  <div className="flex flex-col items-center justify-center h-64 text-center p-6 text-slate-400">
+                    <div className="w-12 h-12 rounded-full bg-slate-100 flex items-center justify-center text-slate-400 mb-3">
+                      <Bell className="w-6 h-6" />
+                    </div>
+                    <p className="font-bold text-slate-700 text-sm">No notifications</p>
+                    <p className="text-xs text-slate-400 mt-1">You are all caught up with all platforms.</p>
+                  </div>
+                ) : (
+                  notifications.map((notif, index) => (
+                    <motion.div
+                      key={notif.id}
+                      initial={{ opacity: 0, x: 25 }}
+                      animate={{ opacity: 1, x: 0 }}
+                      exit={{ opacity: 0, x: -20 }}
+                      transition={{ duration: 0.25, delay: index * 0.05 }}
+                      className={`p-3.5 rounded-2xl border transition-all ${
+                        notif.read
+                          ? "bg-slate-50/70 border-slate-200/60 text-slate-600"
+                          : "bg-blue-50/40 border-blue-200/90 shadow-2xs text-slate-900"
+                      }`}
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="flex items-center gap-1.5">
+                          {!notif.read && (
+                            <span className="w-2 h-2 rounded-full bg-blue-600 shrink-0" />
+                          )}
+                          <h4 className="text-xs font-bold leading-tight text-slate-900">
+                            {notif.title}
+                          </h4>
+                        </div>
+                        <div className="flex items-center gap-1.5 shrink-0">
+                          <span className="text-[10px] text-slate-400 font-medium">
+                            {notif.time}
+                          </span>
+                          <button
+                            onClick={() => handleDismissNotification(notif.id)}
+                            className="text-slate-300 hover:text-slate-600 p-0.5 rounded cursor-pointer transition-colors"
+                            title="Dismiss"
+                          >
+                            <X className="w-3 h-3" />
+                          </button>
+                        </div>
+                      </div>
+                      <p className="text-[11px] text-slate-500 mt-1.5 leading-relaxed">
+                        {notif.message}
+                      </p>
+                    </motion.div>
+                  ))
+                )}
+              </div>
+
+              {/* Drawer Footer */}
+              <div className="p-3.5 border-t border-slate-100 bg-slate-50/60 flex items-center justify-between text-[11px] text-slate-500">
+                <span>{notifications.length} platform events</span>
+                {notifications.length > 0 && (
+                  <button
+                    onClick={() => setNotifications([])}
+                    className="text-slate-400 hover:text-slate-700 cursor-pointer font-semibold transition-colors"
+                  >
+                    Clear all
+                  </button>
+                )}
+              </div>
+            </motion.aside>
+          </div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

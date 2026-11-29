@@ -6,15 +6,16 @@ import {
   CheckCircle2,
   AlertCircle,
   X,
-  Sparkles,
   Lock,
   Mail,
+  User,
   RefreshCw,
   Check,
+  ArrowRight,
+  Sparkles,
 } from "lucide-react";
-import ClockWidget from "./ClockWidget";
 import SmoothInput from "./SmoothInput";
-import characterImg from "../assets/ados-character.png";
+import authBg from "../assets/auth-bg.png";
 
 export default function FullPageAuth({ onLoginSuccess }) {
   // 'signup' | 'login'
@@ -818,7 +819,25 @@ export default function FullPageAuth({ onLoginSuccess }) {
   };
 
   return (
-    <div className="w-full min-h-screen overflow-x-hidden flex flex-col lg:flex-row bg-white font-['Outfit','Poppins','Plus_Jakarta_Sans',sans-serif] selection:bg-[#9ed84f] selection:text-[#18360d]">
+    <div className="relative min-h-screen w-full overflow-x-hidden flex flex-col justify-between selection:bg-[#ff5e1e] selection:text-white font-['Outfit','Poppins','Plus_Jakarta_Sans',sans-serif]">
+      {/* Ultra HD Crisp Background Canvas */}
+      <div className="fixed inset-0 z-0 overflow-hidden pointer-events-none select-none">
+        <img
+          src={authBg}
+          alt=""
+          fetchPriority="high"
+          decoding="sync"
+          className="w-full h-full object-cover object-center"
+          style={{
+            imageRendering: "-webkit-optimize-contrast",
+            filter: "contrast(1.05) saturate(1.06) brightness(1.01)",
+            transform: "translateZ(0)",
+            backfaceVisibility: "hidden",
+            willChange: "transform",
+          }}
+        />
+      </div>
+
       {/* Toast Feedback */}
       <AnimatePresence>
         {toast && (
@@ -827,14 +846,14 @@ export default function FullPageAuth({ onLoginSuccess }) {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -20, scale: 0.95 }}
             transition={{ type: "spring", stiffness: 350, damping: 25 }}
-            className={`fixed top-4 sm:top-6 right-4 sm:right-6 z-50 flex items-center gap-3.5 px-4 sm:px-5 py-3 sm:py-3.5 rounded-2xl shadow-2xl backdrop-blur-md border max-w-[calc(100vw-32px)] ${
+            className={`fixed top-4 sm:top-6 right-4 sm:right-6 z-50 flex items-center gap-3.5 px-4 sm:px-5 py-3 sm:py-3.5 rounded-2xl shadow-2xl backdrop-blur-xl border max-w-[calc(100vw-32px)] ${
               toast.type === "success"
-                ? "bg-slate-900/95 text-white border-[#9ed84f]/40"
-                : "bg-rose-950/95 text-white border-rose-500/40"
+                ? "bg-slate-900/90 text-white border-[#ff5e1e]/40 shadow-orange-500/10"
+                : "bg-rose-950/90 text-white border-rose-500/40"
             }`}
           >
             {toast.type === "success" ? (
-              <CheckCircle2 className="w-5 h-5 text-[#9ed84f] shrink-0" />
+              <CheckCircle2 className="w-5 h-5 text-[#ff5e1e] shrink-0" />
             ) : (
               <AlertCircle className="w-5 h-5 text-rose-400 shrink-0" />
             )}
@@ -843,7 +862,7 @@ export default function FullPageAuth({ onLoginSuccess }) {
             </span>
             <button
               onClick={() => setToast(null)}
-              className="ml-2 text-slate-400 hover:text-white transition-colors"
+              className="ml-2 text-slate-400 hover:text-white transition-colors cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
@@ -851,84 +870,124 @@ export default function FullPageAuth({ onLoginSuccess }) {
         )}
       </AnimatePresence>
 
-      {/* ================= LEFT SIDE: FULL SIZE 3D CHARACTER IMAGE ================= */}
-      <div className="relative w-full lg:w-[48%] xl:w-[46%] h-48 xs:h-60 sm:h-72 lg:min-h-screen lg:h-auto overflow-hidden select-none shrink-0 flex flex-col justify-between p-4 sm:p-6 lg:p-10">
-        {/* Full Size 3D Character Background Image (Full Bleed) */}
-        <img
-          src={characterImg}
-          alt="ADOS Platform Character at Work"
-          className="absolute inset-0 w-full h-full object-cover object-center transition-transform duration-1000 hover:scale-105"
-        />
+      {/* Top Header Bar */}
+      <header className="relative z-20 w-full max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 pt-5 pb-3 flex items-center justify-between">
+        <a
+          href="/"
+          className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/40 hover:bg-white/60 backdrop-blur-xl border border-white/60 shadow-xs text-slate-800 text-xs font-bold transition-all duration-300 hover:scale-[1.02] cursor-pointer"
+          title="Return to Home"
+        >
+          <img
+            src="/ados-icon.png"
+            alt="ADOS"
+            className="w-4 h-4 object-contain"
+            onError={(e) => {
+              e.currentTarget.style.display = "none";
+            }}
+          />
+          <span>← Back to Home</span>
+        </a>
+      </header>
 
-        {/* Subtle Ambient Vignette / Contrast Overlays */}
-        <div className="absolute inset-0 bg-gradient-to-b from-black/25 via-transparent to-black/35 pointer-events-none" />
+      {/* Main Container: Floating Liquid Glass Auth Card */}
+      <main className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-8 lg:px-12 py-4 sm:py-6 flex-1 flex items-center justify-center lg:justify-end">
+        <motion.div
+          initial={{ opacity: 0, y: 24, scale: 0.96 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          transition={{ type: "spring", stiffness: 280, damping: 25 }}
+          className="w-full max-w-[430px] rounded-[32px] sm:rounded-[36px] bg-white/40 backdrop-blur-2xl backdrop-saturate-150 border border-white/70 shadow-[0_25px_60px_-15px_rgba(234,88,12,0.22),0_15px_30px_-10px_rgba(0,0,0,0.1),inset_0_1px_2px_rgba(255,255,255,0.85)] p-6 sm:p-8 relative overflow-hidden"
+        >
+          {/* Subtle Liquid Glass Specular Shines */}
+          <div className="pointer-events-none absolute -top-24 -left-24 w-64 h-64 rounded-full bg-gradient-to-br from-white/60 via-white/20 to-transparent blur-2xl" />
+          <div className="pointer-events-none absolute -bottom-20 -right-20 w-56 h-56 rounded-full bg-orange-400/20 blur-3xl" />
 
-        {/* Top Header Floating Controls */}
-        <div className="relative z-10 flex items-center justify-between">
-          <div className="flex items-center gap-2 px-3 py-1 sm:px-3.5 sm:py-1.5 rounded-full bg-white/70 backdrop-blur-md border border-white/60 shadow-sm">
-            <span className="w-2 h-2 rounded-full bg-[#1b3e21]" />
-            <span className="text-[11px] sm:text-xs font-bold text-[#15341a] tracking-wide">
-              ADOS Workspace
-            </span>
-          </div>
-
-          {/* Minimalist Analog Clock */}
-          <ClockWidget className="w-9 h-9 sm:w-11 sm:h-11 lg:w-13 lg:h-13 bg-white shadow-md border-2 border-white/80" />
-        </div>
-
-        {/* Bottom Tagline on Left Panel */}
-        <div className="relative z-10 hidden sm:flex items-center justify-between text-xs text-white font-medium drop-shadow-md">
-          <span className="bg-black/30 backdrop-blur-md px-3 py-1 rounded-full border border-white/20">
-            &copy; {new Date().getFullYear()} ADOS Platform
-          </span>
-          <span className="bg-white/80 backdrop-blur-md text-[#15341a] px-3.5 py-1 rounded-full font-bold text-[11px] shadow-sm">
-            Built for a better tomorrow
-          </span>
-        </div>
-      </div>
-
-      {/* ================= RIGHT SIDE: FULL HEIGHT WHITE AUTH CARD ================= */}
-      <div className="flex-1 w-full bg-white flex flex-col justify-between px-5 py-6 sm:px-10 md:px-14 lg:px-16 xl:px-20 overflow-y-auto">
-
-        {/* Centered Form Area */}
-        <div className="my-auto py-4 max-w-[390px] w-full mx-auto">
-          {/* USER ADDED ADOS LOGO */}
-          <div className="flex flex-col items-center mb-5">
+          {/* Centered Dark ADOS Logo */}
+          <div className="flex justify-center mb-4 relative z-10">
             <motion.div
-              initial={{ scale: 0.9, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              transition={{ duration: 0.4 }}
-              className="flex justify-center"
+              whileHover={{ scale: 1.04 }}
+              transition={{ duration: 0.2 }}
             >
               <img
-                src="/ados-logo.png"
+                src="/ados-logo-dark.png"
+                onError={(e) => {
+                  e.currentTarget.onerror = null;
+                  e.currentTarget.src = "/ados-logo.png";
+                  e.currentTarget.classList.add("brightness-0");
+                }}
                 alt="ADOS"
-                className="h-12 xs:h-14 sm:h-20 w-auto max-w-[220px] sm:max-w-[260px] object-contain select-none"
+                className="h-9 sm:h-10 w-auto object-contain select-none cursor-pointer"
               />
             </motion.div>
           </div>
 
-          {/* Title */}
-          <motion.h1
-            key={mode}
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.3 }}
-            className="text-2xl sm:text-4xl font-bold text-[#1a2b20] text-center tracking-normal mb-6 sm:mb-8 font-['Outfit','Poppins','Plus_Jakarta_Sans',sans-serif]"
-          >
-            {mode === "signup" ? "Create account" : "Welcome back"}
-          </motion.h1>
+          {/* Smooth Liquid Glass Tab Switcher with Gliding Active Pill */}
+          <div className="flex p-1 rounded-2xl bg-black/5 backdrop-blur-md border border-white/50 mb-5 relative z-10">
+            <button
+              type="button"
+              onClick={() => setMode("login")}
+              className={`relative flex-1 py-2 rounded-xl text-xs sm:text-[13px] font-bold transition-colors z-10 cursor-pointer ${
+                mode === "login" ? "text-slate-900" : "text-slate-600 hover:text-slate-900"
+              }`}
+            >
+              {mode === "login" && (
+                <motion.div
+                  layoutId="activeAuthTab"
+                  transition={{ type: "spring", stiffness: 400, damping: 30 }}
+                  className="absolute inset-0 bg-white/90 rounded-xl shadow-xs border border-white/90"
+                />
+              )}
+              <span className="relative z-10">Sign In</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setMode("signup")}
+              className={`relative flex-1 py-2 rounded-xl text-xs sm:text-[13px] font-bold transition-colors z-10 cursor-pointer ${
+                mode === "signup" ? "text-slate-900" : "text-slate-600 hover:text-slate-900"
+              }`}
+            >
+              {mode === "signup" && (
+                <motion.div
+                  layoutId="activeAuthTab"
+                  transition={{ type: "spring", stiffness: 400, damping: 30 }}
+                  className="absolute inset-0 bg-white/90 rounded-xl shadow-xs border border-white/90"
+                />
+              )}
+              <span className="relative z-10">Create Account</span>
+            </button>
+          </div>
+
+          {/* Title & Subtitle with Smooth Motion Transition */}
+          <div className="text-center mb-5 relative z-10">
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={mode}
+                initial={{ opacity: 0, y: 8, filter: "blur(4px)" }}
+                animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                exit={{ opacity: 0, y: -8, filter: "blur(4px)" }}
+                transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
+              >
+                <h2 className="text-2xl font-black text-slate-900 tracking-tight">
+                  {mode === "signup" ? "Create Account" : "Welcome Back"}
+                </h2>
+                <p className="text-xs text-slate-600/90 mt-1">
+                  {mode === "signup"
+                    ? "Start scaling your ad campaigns today"
+                    : "Enter your credentials to access your dashboard"}
+                </p>
+              </motion.div>
+            </AnimatePresence>
+          </div>
 
           {/* Form */}
-          <form onSubmit={handleSubmit} className="space-y-4">
-            {/* Full Name Field in Sign Up */}
+          <form onSubmit={handleSubmit} className="space-y-3 relative z-10">
+            {/* Full Name Field in Sign Up (Smooth Accordion Entrance) */}
             <AnimatePresence>
               {mode === "signup" && (
                 <motion.div
                   initial={{ opacity: 0, height: 0 }}
                   animate={{ opacity: 1, height: "auto" }}
                   exit={{ opacity: 0, height: 0 }}
-                  transition={{ duration: 0.25 }}
+                  transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
                   className="overflow-hidden"
                 >
                   <SmoothInput
@@ -939,6 +998,7 @@ export default function FullPageAuth({ onLoginSuccess }) {
                     onChange={handleInputChange}
                     placeholder="Full name"
                     autoComplete="name"
+                    leftIcon={<User className="w-4 h-4" />}
                     onEnterNext={() => emailInputRef.current?.focus()}
                   />
                 </motion.div>
@@ -955,10 +1015,11 @@ export default function FullPageAuth({ onLoginSuccess }) {
               onChange={handleInputChange}
               placeholder="Email address"
               autoComplete="email"
+              leftIcon={<Mail className="w-4 h-4" />}
               onEnterNext={() => passwordInputRef.current?.focus()}
             />
 
-            {/* Password with Eye Visibility Toggle */}
+            {/* Password */}
             <SmoothInput
               inputRef={passwordInputRef}
               type={showPassword ? "text" : "password"}
@@ -967,9 +1028,8 @@ export default function FullPageAuth({ onLoginSuccess }) {
               value={formData.password}
               onChange={handleInputChange}
               placeholder="Password"
-              autoComplete={
-                mode === "signup" ? "new-password" : "current-password"
-              }
+              autoComplete={mode === "signup" ? "new-password" : "current-password"}
+              leftIcon={<Lock className="w-4 h-4" />}
               onEnterNext={() => {
                 if (mode === "signup") {
                   confirmPasswordInputRef.current?.focus();
@@ -1000,7 +1060,7 @@ export default function FullPageAuth({ onLoginSuccess }) {
                   initial={{ opacity: 0, height: 0 }}
                   animate={{ opacity: 1, height: "auto" }}
                   exit={{ opacity: 0, height: 0 }}
-                  transition={{ duration: 0.25 }}
+                  transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
                   className="overflow-hidden space-y-1"
                 >
                   <SmoothInput
@@ -1012,6 +1072,7 @@ export default function FullPageAuth({ onLoginSuccess }) {
                     onChange={handleInputChange}
                     placeholder="Confirm password"
                     autoComplete="new-password"
+                    leftIcon={<Lock className="w-4 h-4" />}
                     onEnterNext={handleSubmit}
                     rightElement={
                       <div className="flex items-center gap-1.5">
@@ -1027,15 +1088,9 @@ export default function FullPageAuth({ onLoginSuccess }) {
                           ))}
                         <button
                           type="button"
-                          onClick={() =>
-                            setShowConfirmPassword(!showConfirmPassword)
-                          }
+                          onClick={() => setShowConfirmPassword(!showConfirmPassword)}
                           className="text-slate-400 hover:text-slate-600 transition-colors cursor-pointer p-1"
-                          title={
-                            showConfirmPassword
-                              ? "Hide password"
-                              : "Show password"
-                          }
+                          title={showConfirmPassword ? "Hide password" : "Show password"}
                         >
                           {showConfirmPassword ? (
                             <EyeOff className="w-4 h-4 text-slate-500" />
@@ -1050,8 +1105,8 @@ export default function FullPageAuth({ onLoginSuccess }) {
                     <p
                       className={`text-[11px] px-3 font-medium transition-colors ${
                         formData.password === formData.confirmPassword
-                          ? "text-emerald-600"
-                          : "text-amber-600"
+                          ? "text-emerald-700"
+                          : "text-amber-700"
                       }`}
                     >
                       {formData.password === formData.confirmPassword
@@ -1065,86 +1120,95 @@ export default function FullPageAuth({ onLoginSuccess }) {
 
             {/* Forgot Password Link in Login Mode */}
             {mode === "login" && (
-              <div className="flex justify-end pr-2 pt-0.5">
+              <div className="flex justify-end pr-1 pt-0.5">
                 <button
                   type="button"
                   onClick={() => setIsForgotModalOpen(true)}
-                  className="text-xs text-slate-500 hover:text-[#548421] transition-colors cursor-pointer font-medium"
+                  className="text-xs text-slate-600 hover:text-[#ff5e1e] transition-colors cursor-pointer font-medium"
                 >
                   Forgot password?
                 </button>
               </div>
             )}
 
-            {/* Primary Lime Green Pill Button (Faithful to Reference Image) */}
+            {/* Glowing Liquid Orange Button */}
             <motion.button
-              whileHover={{ scale: 1.02 }}
-              whileTap={{ scale: 0.98 }}
+              whileHover={{ scale: 1.015 }}
+              whileTap={{ scale: 0.985 }}
               type="submit"
               disabled={isLoading}
-              className="w-full py-3.5 rounded-full bg-[#9ed84f] hover:bg-[#8ecb3e] active:bg-[#7ebd30] text-[#1c3a0e] font-bold text-sm tracking-wide transition-all shadow-sm hover:shadow cursor-pointer flex items-center justify-center gap-2 mt-3"
+              className="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-[#ff5b19] via-[#ff6a2b] to-[#ff853c] hover:brightness-105 active:brightness-95 text-white font-bold text-[14px] shadow-[0_12px_28px_-6px_rgba(255,94,30,0.45)] transition-all flex items-center justify-center gap-2 cursor-pointer mt-3"
             >
               {isLoading ? (
                 <>
                   <motion.div
                     animate={{ rotate: 360 }}
-                    transition={{
-                      repeat: Infinity,
-                      duration: 1,
-                      ease: "linear",
-                    }}
-                    className="w-4 h-4 border-2 border-[#1c3a0e] border-t-transparent rounded-full"
+                    transition={{ repeat: Infinity, duration: 1, ease: "linear" }}
+                    className="w-4 h-4 border-2 border-white border-t-transparent rounded-full"
                   />
                   <span>Connecting...</span>
                 </>
               ) : (
-                <span>{mode === "signup" ? "Create account" : "Sign in"}</span>
+                <>
+                  <span>{mode === "signup" ? "Create Account" : "Sign In"}</span>
+                  <ArrowRight className="w-4 h-4" />
+                </>
               )}
             </motion.button>
           </form>
 
           {/* Social Divider */}
-          <div className="relative my-5 text-center">
+          <div className="relative my-4 text-center z-10">
             <div className="absolute inset-0 flex items-center">
-              <div className="w-full border-t border-slate-200" />
+              <div className="w-full border-t border-slate-300/60" />
             </div>
-            <span className="relative bg-white px-3 text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
-              {mode === "signup" ? "Or sign up with" : "Or sign in with"}
+            <span className="relative bg-white/60 backdrop-blur-md px-3 py-0.5 rounded-full text-[10px] font-bold text-slate-500 uppercase tracking-wider border border-white/60">
+              OR CONTINUE WITH
             </span>
           </div>
 
-          {/* Google Identity Services Credential (ID Token) Popup */}
-          <div className="space-y-3">
-            {/* 1. Official Google Identity Services Rendered Popup Button */}
-            <div className="w-full flex justify-center min-h-[44px]">
-              <div
-                ref={googleBtnRef}
-                id="google-signin-btn-container"
-                className="w-full flex justify-center"
-              />
-            </div>
-
-            {/* 2. Direct Redirect Fallback for environments with popups disabled */}
-            <div className="flex items-center justify-center pt-0.5">
-              <a
-                href={getGoogleOAuthUrl()}
-                className="text-[11px] text-slate-400 hover:text-slate-600 underline transition-colors cursor-pointer"
-              >
-                Having trouble with popups? Use direct Google sign-in
-              </a>
-            </div>
+          {/* Google Identity Services / One-Tap & Direct Button */}
+          <div className="space-y-2 relative z-10">
+            <motion.button
+              whileHover={{ scale: 1.015 }}
+              whileTap={{ scale: 0.985 }}
+              type="button"
+              onClick={handleGoogleButtonClick}
+              className="w-full py-3 px-4 rounded-2xl border border-white/80 bg-white/60 hover:bg-white/85 backdrop-blur-md text-slate-700 font-semibold text-xs transition-all shadow-xs flex items-center justify-center gap-2.5 cursor-pointer"
+            >
+              <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24">
+                <path
+                  fill="#4285F4"
+                  d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
+                />
+                <path
+                  fill="#34A853"
+                  d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
+                />
+                <path
+                  fill="#FBBC05"
+                  d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.06H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.94l2.85-2.22.81-.63z"
+                />
+                <path
+                  fill="#EA4335"
+                  d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"
+                />
+              </svg>
+              <span>{mode === "signup" ? "Sign up with Google" : "Sign in with Google"}</span>
+            </motion.button>
+            <div ref={googleBtnRef} id="google-signin-btn-container" className="hidden" />
           </div>
 
-          {/* Terms and Privacy Notice */}
-          <div className="text-center mt-6 text-[11px] leading-relaxed text-slate-500 font-normal">
+          {/* Legal Notice */}
+          <p className="text-[11px] text-center text-slate-500/90 leading-relaxed mt-4 relative z-10">
             By creating an account you agree to ADOS's{" "}
             <a
               href="#terms"
               onClick={(e) => {
                 e.preventDefault();
-                triggerToast("success", "Terms of Services viewed");
+                triggerToast("info", "Terms of Services opened");
               }}
-              className="text-[#548421] font-bold hover:underline"
+              className="text-[#ff5e1e] font-semibold hover:underline"
             >
               Terms of Services
             </a>{" "}
@@ -1153,34 +1217,40 @@ export default function FullPageAuth({ onLoginSuccess }) {
               href="#privacy"
               onClick={(e) => {
                 e.preventDefault();
-                triggerToast("success", "Privacy Policy viewed");
+                triggerToast("info", "Privacy Policy opened");
               }}
-              className="text-[#548421] font-bold hover:underline"
+              className="text-[#ff5e1e] font-semibold hover:underline"
             >
               Privacy Policy
             </a>
             .
+          </p>
+
+          {/* Bottom Switcher */}
+          <div className="text-center pt-3 mt-2 border-t border-slate-200/50 relative z-10">
+            <span className="text-xs text-slate-600">
+              {mode === "signup"
+                ? "Already have an account? "
+                : "Don't have an account? "}
+            </span>
+            <button
+              type="button"
+              onClick={() => setMode(mode === "signup" ? "login" : "signup")}
+              className="text-xs font-bold text-[#ff5e1e] hover:text-[#e84f10] hover:underline cursor-pointer transition-colors"
+            >
+              {mode === "signup" ? "Log in" : "Sign up"}
+            </button>
           </div>
-        </div>
+        </motion.div>
+      </main>
 
-        {/* Bottom Mode Switcher */}
-        <div className="text-center pt-4 border-t border-slate-100 max-w-[390px] mx-auto w-full">
-          <span className="text-xs text-slate-500">
-            {mode === "signup"
-              ? "Have an account? "
-              : "Don't have an account? "}
-          </span>
-          <button
-            type="button"
-            onClick={() => setMode(mode === "signup" ? "login" : "signup")}
-            className="text-xs font-bold text-[#548421] hover:text-[#3e6616] hover:underline cursor-pointer transition-colors"
-          >
-            {mode === "signup" ? "Log in" : "Sign up"}
-          </button>
-        </div>
-      </div>
+      {/* Footer copyright */}
+      <footer className="relative z-10 w-full max-w-7xl mx-auto px-5 sm:px-8 lg:px-12 py-3 flex items-center justify-between text-[11px] text-slate-600 font-medium">
+        <span>&copy; {new Date().getFullYear()} ADOS. All rights reserved.</span>
+        <span className="hidden sm:inline text-slate-500">Autonomous ADOS</span>
+      </footer>
 
-      {/* ================= FORGOT PASSWORD MODAL ================= */}
+      {/* ================= FORGOT PASSWORD MODAL (LIQUID GLASS) ================= */}
       <AnimatePresence>
         {isForgotModalOpen && (
           <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
@@ -1189,7 +1259,7 @@ export default function FullPageAuth({ onLoginSuccess }) {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={() => setIsForgotModalOpen(false)}
-              className="absolute inset-0 bg-slate-900/50 backdrop-blur-sm"
+              className="absolute inset-0 bg-slate-900/40 backdrop-blur-md"
             />
 
             <motion.div
@@ -1197,11 +1267,11 @@ export default function FullPageAuth({ onLoginSuccess }) {
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.92, y: 15 }}
               transition={{ type: "spring", stiffness: 350, damping: 25 }}
-              className="relative bg-white rounded-3xl max-w-md w-full p-7 shadow-2xl border border-slate-100 space-y-4 z-10"
+              className="relative bg-white/80 backdrop-blur-2xl rounded-3xl max-w-md w-full p-7 shadow-2xl border border-white/80 space-y-4 z-10"
             >
-              <div className="flex items-center justify-between pb-2 border-b border-slate-100">
+              <div className="flex items-center justify-between pb-2 border-b border-slate-200/60">
                 <h3 className="text-base font-bold text-slate-800 flex items-center gap-2">
-                  <Lock className="w-4 h-4 text-[#548421]" />
+                  <Lock className="w-4 h-4 text-[#ff5e1e]" />
                   Reset your Password
                 </h3>
                 <button
@@ -1213,7 +1283,7 @@ export default function FullPageAuth({ onLoginSuccess }) {
                 </button>
               </div>
 
-              <p className="text-xs text-slate-500 leading-relaxed">
+              <p className="text-xs text-slate-600 leading-relaxed">
                 Enter your email address to receive an official ADOS password
                 recovery link.
               </p>
@@ -1226,6 +1296,7 @@ export default function FullPageAuth({ onLoginSuccess }) {
                   onChange={(e) => setForgotEmail(e.target.value)}
                   placeholder="name@ados.io"
                   autoComplete="email"
+                  leftIcon={<Mail className="w-4 h-4" />}
                   onEnterNext={handleForgotSubmit}
                 />
 
@@ -1240,7 +1311,7 @@ export default function FullPageAuth({ onLoginSuccess }) {
                   <button
                     type="submit"
                     disabled={forgotSubmitted}
-                    className="px-6 py-2.5 rounded-full bg-[#9ed84f] hover:bg-[#8ecb3e] text-[#1c3a0e] font-bold text-xs shadow-sm cursor-pointer transition-colors"
+                    className="px-6 py-2.5 rounded-full bg-gradient-to-r from-[#ff5b19] to-[#ff853c] hover:brightness-105 text-white font-bold text-xs shadow-md shadow-orange-500/25 cursor-pointer transition-all"
                   >
                     {forgotSubmitted ? "Sending..." : "Send reset link"}
                   </button>
@@ -1251,7 +1322,7 @@ export default function FullPageAuth({ onLoginSuccess }) {
         )}
       </AnimatePresence>
 
-      {/* ================= EMAIL VERIFICATION MODAL / BANNER ================= */}
+      {/* ================= EMAIL VERIFICATION MODAL (LIQUID GLASS) ================= */}
       <AnimatePresence>
         {verifyModal.isOpen && (
           <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
@@ -1264,7 +1335,7 @@ export default function FullPageAuth({ onLoginSuccess }) {
                   setVerifyModal((prev) => ({ ...prev, isOpen: false }));
                 }
               }}
-              className="absolute inset-0 bg-slate-900/60 backdrop-blur-sm"
+              className="absolute inset-0 bg-slate-900/50 backdrop-blur-md"
             />
 
             <motion.div
@@ -1272,7 +1343,7 @@ export default function FullPageAuth({ onLoginSuccess }) {
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.9, y: 15 }}
               transition={{ type: "spring", stiffness: 350, damping: 25 }}
-              className="relative bg-white rounded-3xl max-w-md w-full p-7 sm:p-8 shadow-2xl border border-slate-100 z-10 text-center space-y-5"
+              className="relative bg-white/85 backdrop-blur-2xl rounded-3xl max-w-md w-full p-7 sm:p-8 shadow-2xl border border-white/80 z-10 text-center space-y-5"
             >
               {/* Close Button */}
               {verifyModal.status !== "verifying" && (
@@ -1287,13 +1358,13 @@ export default function FullPageAuth({ onLoginSuccess }) {
                 </button>
               )}
 
-              {/* Status: PROMPT (After Signup or Resend) */}
+              {/* Status: PROMPT */}
               {verifyModal.status === "prompt" && (
                 <div className="space-y-4">
-                  <div className="w-14 h-14 mx-auto rounded-full bg-[#f1f9e6] flex items-center justify-center text-[#548421]">
+                  <div className="w-14 h-14 mx-auto rounded-full bg-[#ffedd5] flex items-center justify-center text-[#ff5e1e]">
                     <Mail className="w-7 h-7" />
                   </div>
-                  <h3 className="text-xl font-bold text-[#1a2b20]">
+                  <h3 className="text-xl font-bold text-slate-900">
                     Check your inbox
                   </h3>
                   <p className="text-xs text-slate-600 leading-relaxed max-w-sm mx-auto">
@@ -1304,7 +1375,6 @@ export default function FullPageAuth({ onLoginSuccess }) {
                     . Enter the code below to activate your account.
                   </p>
 
-                  {/* 6-Digit Code Input Section */}
                   <form
                     onSubmit={handleCodeVerification}
                     className="space-y-3 pt-1"
@@ -1326,7 +1396,7 @@ export default function FullPageAuth({ onLoginSuccess }) {
                           setVerificationCode(val);
                         }}
                         placeholder="• • • • • •"
-                        className="w-full max-w-[240px] text-center font-mono text-2xl font-black tracking-[0.35em] py-2.5 px-3 rounded-2xl bg-slate-50 border-2 border-slate-200 focus:border-[#9ed84f] focus:bg-white focus:outline-none transition-all text-[#172c1c]"
+                        className="w-full max-w-[240px] text-center font-mono text-2xl font-black tracking-[0.35em] py-2.5 px-3 rounded-2xl bg-white/70 border-2 border-slate-200 focus:border-[#ff5e1e] focus:bg-white focus:outline-none transition-all text-slate-900 shadow-inner"
                         autoFocus
                       />
                     </div>
@@ -1335,7 +1405,7 @@ export default function FullPageAuth({ onLoginSuccess }) {
                       disabled={
                         isVerifyingCode || verificationCode.length !== 6
                       }
-                      className="w-full py-3 rounded-full bg-[#9ed84f] hover:bg-[#8ecb3e] active:bg-[#7ebd30] text-[#1c3a0e] font-bold text-xs shadow-sm transition-all cursor-pointer disabled:opacity-50 flex items-center justify-center gap-2"
+                      className="w-full py-3 rounded-full bg-gradient-to-r from-[#ff5b19] to-[#ff853c] hover:brightness-105 text-white font-bold text-xs shadow-md shadow-orange-500/25 transition-all cursor-pointer disabled:opacity-50 flex items-center justify-center gap-2"
                     >
                       {isVerifyingCode ? (
                         <>
@@ -1349,12 +1419,12 @@ export default function FullPageAuth({ onLoginSuccess }) {
                   </form>
 
                   <div className="flex items-center gap-2 my-2 text-[11px] text-slate-400">
-                    <span className="flex-1 h-px bg-slate-100" />
+                    <span className="flex-1 h-px bg-slate-200" />
                     <span>or click the email link</span>
-                    <span className="flex-1 h-px bg-slate-100" />
+                    <span className="flex-1 h-px bg-slate-200" />
                   </div>
 
-                  <p className="text-[11px] text-slate-400">
+                  <p className="text-[11px] text-slate-500">
                     The code and link will expire in 30 minutes. Be sure to
                     check your spam/junk folder.
                   </p>
@@ -1365,7 +1435,7 @@ export default function FullPageAuth({ onLoginSuccess }) {
                       onClick={() =>
                         handleResendVerification(verifyModal.email)
                       }
-                      className="px-5 py-2.5 rounded-full border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-700 transition-colors flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-60"
+                      className="px-5 py-2.5 rounded-full border border-slate-200/80 hover:bg-white/60 text-xs font-semibold text-slate-700 transition-colors flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-60"
                     >
                       {isResending ? (
                         <>
@@ -1385,7 +1455,7 @@ export default function FullPageAuth({ onLoginSuccess }) {
                         setVerifyModal((prev) => ({ ...prev, isOpen: false }));
                         setMode("login");
                       }}
-                      className="px-6 py-2.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs shadow-xs transition-colors cursor-pointer"
+                      className="px-6 py-2.5 rounded-full bg-slate-100/90 hover:bg-slate-200 text-slate-700 font-bold text-xs shadow-xs transition-colors cursor-pointer"
                     >
                       Go to Sign in
                     </button>
@@ -1396,7 +1466,7 @@ export default function FullPageAuth({ onLoginSuccess }) {
               {/* Status: VERIFYING */}
               {verifyModal.status === "verifying" && (
                 <div className="space-y-4 py-4">
-                  <div className="w-14 h-14 mx-auto rounded-full bg-[#f1f9e6] flex items-center justify-center">
+                  <div className="w-14 h-14 mx-auto rounded-full bg-[#ffedd5] flex items-center justify-center">
                     <motion.div
                       animate={{ rotate: 360 }}
                       transition={{
@@ -1404,10 +1474,10 @@ export default function FullPageAuth({ onLoginSuccess }) {
                         duration: 1,
                         ease: "linear",
                       }}
-                      className="w-6 h-6 border-3 border-[#548421] border-t-transparent rounded-full"
+                      className="w-6 h-6 border-3 border-[#ff5e1e] border-t-transparent rounded-full"
                     />
                   </div>
-                  <h3 className="text-lg font-bold text-[#1a2b20]">
+                  <h3 className="text-lg font-bold text-slate-900">
                     Verifying your email...
                   </h3>
                   <p className="text-xs text-slate-500 leading-relaxed">
@@ -1437,7 +1507,7 @@ export default function FullPageAuth({ onLoginSuccess }) {
                         setVerifyModal((prev) => ({ ...prev, isOpen: false }));
                         setMode("login");
                       }}
-                      className="w-full py-3 rounded-full bg-[#9ed84f] hover:bg-[#8ecb3e] text-[#1c3a0e] font-bold text-xs shadow-sm transition-colors cursor-pointer"
+                      className="w-full py-3 rounded-full bg-gradient-to-r from-[#ff5b19] to-[#ff853c] text-white font-bold text-xs shadow-md shadow-orange-500/25 transition-colors cursor-pointer"
                     >
                       Sign In Now
                     </button>
@@ -1448,7 +1518,7 @@ export default function FullPageAuth({ onLoginSuccess }) {
               {/* Status: ALREADY VERIFIED */}
               {verifyModal.status === "already_verified" && (
                 <div className="space-y-4">
-                  <div className="w-14 h-14 mx-auto rounded-full bg-[#f1f9e6] text-[#548421] flex items-center justify-center">
+                  <div className="w-14 h-14 mx-auto rounded-full bg-[#ffedd5] text-[#ff5e1e] flex items-center justify-center">
                     <Check className="w-7 h-7" />
                   </div>
                   <h3 className="text-xl font-bold text-slate-900">
@@ -1465,7 +1535,7 @@ export default function FullPageAuth({ onLoginSuccess }) {
                         setVerifyModal((prev) => ({ ...prev, isOpen: false }));
                         setMode("login");
                       }}
-                      className="w-full py-3 rounded-full bg-[#9ed84f] hover:bg-[#8ecb3e] text-[#1c3a0e] font-bold text-xs shadow-sm transition-colors cursor-pointer"
+                      className="w-full py-3 rounded-full bg-gradient-to-r from-[#ff5b19] to-[#ff853c] text-white font-bold text-xs shadow-md shadow-orange-500/25 transition-colors cursor-pointer"
                     >
                       Go to Sign In
                     </button>
@@ -1493,6 +1563,7 @@ export default function FullPageAuth({ onLoginSuccess }) {
                       onChange={(e) => setResendEmailInput(e.target.value)}
                       placeholder="Enter your email to resend"
                       autoComplete="email"
+                      leftIcon={<Mail className="w-4 h-4" />}
                       onEnterNext={() =>
                         handleResendVerification(resendEmailInput)
                       }
@@ -1501,7 +1572,7 @@ export default function FullPageAuth({ onLoginSuccess }) {
                       type="button"
                       disabled={isResending}
                       onClick={() => handleResendVerification(resendEmailInput)}
-                      className="w-full py-2.5 rounded-full bg-[#9ed84f] hover:bg-[#8ecb3e] text-[#1c3a0e] font-bold text-xs shadow-sm transition-colors cursor-pointer disabled:opacity-60 flex items-center justify-center gap-1.5"
+                      className="w-full py-2.5 rounded-full bg-gradient-to-r from-[#ff5b19] to-[#ff853c] text-white font-bold text-xs shadow-md shadow-orange-500/25 transition-colors cursor-pointer disabled:opacity-60 flex items-center justify-center gap-1.5"
                     >
                       {isResending ? (
                         <>
@@ -1548,7 +1619,7 @@ export default function FullPageAuth({ onLoginSuccess }) {
                         setVerifyModal((prev) => ({ ...prev, isOpen: false }));
                         setMode("login");
                       }}
-                      className="px-6 py-2.5 rounded-full bg-[#9ed84f] hover:bg-[#8ecb3e] text-[#1c3a0e] font-bold text-xs shadow-sm transition-colors cursor-pointer"
+                      className="px-6 py-2.5 rounded-full bg-gradient-to-r from-[#ff5b19] to-[#ff853c] text-white font-bold text-xs shadow-md shadow-orange-500/25 transition-colors cursor-pointer"
                     >
                       Back to Sign In
                     </button>

@@ -1,5 +1,5 @@
 import React from "react";
-import { motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import agentImg from "../../assets/agent.png";
 import {
   Home,
@@ -7,6 +7,8 @@ import {
   Megaphone,
   BarChart2,
   Settings,
+  Bell,
+  ArrowRight,
   Sparkles,
   X,
 } from "lucide-react";
@@ -18,6 +20,10 @@ export default function DashboardSidebar({
   user,
   isOpenMobile,
   onCloseMobile,
+  notifications = [],
+  unreadCount = 0,
+  onOpenNotifications,
+  onDismissNotification,
 }) {
   const navItems = [
     {
@@ -45,6 +51,13 @@ export default function DashboardSidebar({
       icon: BarChart2,
     },
     {
+      id: "notifications",
+      targetTab: "notifications",
+      label: "Notifications",
+      icon: Bell,
+      badge: unreadCount > 0 ? unreadCount : null,
+    },
+    {
       id: "settings",
       targetTab: "settings",
       label: "Settings",
@@ -53,7 +66,11 @@ export default function DashboardSidebar({
   ];
 
   const handleItemClick = (targetTab) => {
-    onSelectTab(targetTab);
+    if (targetTab === "notifications") {
+      if (onOpenNotifications) onOpenNotifications();
+    } else {
+      onSelectTab(targetTab);
+    }
     if (onCloseMobile) onCloseMobile();
   };
 
@@ -133,15 +150,80 @@ export default function DashboardSidebar({
                     isActive ? "text-[#2563eb]" : "text-slate-400 group-hover:text-slate-600"
                   }`}
                 />
-                <span className="truncate relative z-10">{item.label}</span>
+                <span className="truncate relative z-10 flex-1">{item.label}</span>
+                {item.badge && (
+                  <motion.span
+                    initial={{ scale: 0.8, opacity: 0 }}
+                    animate={{ scale: 1, opacity: 1 }}
+                    className="relative z-10 ml-auto px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-blue-600 text-white leading-none shadow-xs"
+                  >
+                    {item.badge}
+                  </motion.span>
+                )}
               </button>
             );
           })}
         </div>
       </div>
 
-      {/* BOTTOM "Better Ads. Bigger Results." CARD WITH AI AGENT LOGO */}
-      <div className="p-3.5">
+      {/* SIDEBAR NOTIFICATIONS & AI AGENT */}
+      <div className="p-3.5 space-y-2.5">
+        {/* Animated Incoming Notification Card in Sidebar */}
+        <AnimatePresence>
+          {notifications && notifications.filter((n) => !n.read).length > 0 && (
+            <motion.div
+              initial={{ opacity: 0, y: 14, scale: 0.95 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: 10, scale: 0.95 }}
+              transition={{ type: "spring", stiffness: 380, damping: 26 }}
+              className="p-3 rounded-2xl bg-gradient-to-br from-blue-50/90 to-indigo-50/70 border border-blue-200/80 shadow-xs text-xs relative overflow-hidden group"
+            >
+              <div className="flex items-center justify-between gap-1.5 mb-1.5">
+                <div className="flex items-center gap-1.5 text-[11px] font-bold text-blue-900">
+                  <span className="w-2 h-2 rounded-full bg-blue-600 animate-ping" />
+                  <span>New Alert</span>
+                </div>
+                {onDismissNotification && (
+                  <button
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      const unread = notifications.find((n) => !n.read);
+                      if (unread) onDismissNotification(unread.id);
+                    }}
+                    className="text-slate-400 hover:text-slate-600 p-0.5 rounded-md hover:bg-white/60 transition-colors cursor-pointer"
+                    title="Dismiss"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                )}
+              </div>
+
+              {(() => {
+                const latest = notifications.find((n) => !n.read) || notifications[0];
+                return (
+                  <div>
+                    <h5 className="font-bold text-slate-800 text-[11px] truncate leading-tight">
+                      {latest.title}
+                    </h5>
+                    <p className="text-slate-500 text-[10px] line-clamp-2 mt-0.5 leading-relaxed">
+                      {latest.message}
+                    </p>
+                    <button
+                      type="button"
+                      onClick={onOpenNotifications}
+                      className="mt-2 text-[10px] font-bold text-blue-600 hover:text-blue-800 flex items-center gap-1 cursor-pointer transition-colors"
+                    >
+                      <span>View details</span>
+                      <ArrowRight className="w-3 h-3" />
+                    </button>
+                  </div>
+                );
+              })()}
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        {/* BOTTOM "Better Ads. Bigger Results." CARD WITH AI AGENT LOGO */}
         <div className="p-4 rounded-2xl bg-gradient-to-b from-[#f0f7ff] to-[#f8faff] border border-blue-100/90 relative overflow-hidden group">
           <div className="flex items-center justify-between mb-2.5">
             <div className="w-10 h-10 rounded-xl bg-white border border-blue-200/70 p-1 flex items-center justify-center shadow-2xs group-hover:scale-105 transition-transform">
