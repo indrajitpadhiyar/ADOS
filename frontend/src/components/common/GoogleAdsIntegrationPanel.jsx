@@ -100,17 +100,26 @@ export default function GoogleAdsIntegrationPanel({ onToast, onOpenLinkTest }) {
 
   // Initiate OAuth authorization flow
   const handleConnectGoogleAds = async () => {
+    // Open new tab synchronously during user click to prevent popup blockers
+    const newTab = typeof window !== "undefined" ? window.open("about:blank", "_blank") : null;
     try {
       setIsConnecting(true);
       const returnUrl = typeof window !== "undefined" ? `${window.location.origin}/ad-accounts` : undefined;
       const res = await api.getGoogleAdsAuthUrl({ returnUrl });
       if (res?.authUrl) {
-        window.location.href = res.authUrl;
+        if (newTab && !newTab.closed) {
+          newTab.location.href = res.authUrl;
+        } else {
+          window.open(res.authUrl, "_blank", "noopener,noreferrer");
+        }
       } else {
+        newTab?.close();
         throw new Error("Unable to generate Google Ads authorization link.");
       }
     } catch (err) {
+      newTab?.close();
       onToast?.(err.message || "Failed to initiate Google Ads authorization.");
+    } finally {
       setIsConnecting(false);
     }
   };

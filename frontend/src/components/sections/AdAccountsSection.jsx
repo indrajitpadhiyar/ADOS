@@ -87,6 +87,17 @@ export default function AdAccountsSection() {
   useEffect(() => {
     loadStatuses();
 
+    const handleWindowFocus = () => {
+      loadStatuses();
+    };
+    window.addEventListener("focus", handleWindowFocus);
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === "visible") {
+        loadStatuses();
+      }
+    };
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+
     // Check OAuth return query parameters
     const params = new URLSearchParams(window.location.search);
     if (params.get("google_ads_success") === "true") {
@@ -114,6 +125,11 @@ export default function AdAccountsSection() {
       );
       window.history.replaceState({}, document.title, window.location.pathname);
     }
+
+    return () => {
+      window.removeEventListener("focus", handleWindowFocus);
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+    };
   }, []);
 
   const loadStatuses = async () => {
@@ -230,6 +246,8 @@ export default function AdAccountsSection() {
 
   // Google OAuth Initiation
   const handleConnectGoogle = async (customRedirectUri) => {
+    // Open new tab synchronously during user click to prevent popup blockers
+    const newTab = typeof window !== "undefined" ? window.open("about:blank", "_blank") : null;
     try {
       const returnUrl =
         typeof window !== "undefined"
@@ -244,15 +262,25 @@ export default function AdAccountsSection() {
       const params = { returnUrl, redirectUri: redirectUriToUse };
       const data = await api.getGoogleAdsAuthUrl(params);
       if (data?.authUrl) {
-        window.location.href = data.authUrl;
+        if (newTab && !newTab.closed) {
+          newTab.location.href = data.authUrl;
+        } else {
+          window.open(data.authUrl, "_blank", "noopener,noreferrer");
+        }
+      } else {
+        newTab?.close();
+        throw new Error("Unable to retrieve Google Ads authorization URL.");
       }
     } catch (err) {
+      newTab?.close();
       showToast(`Unable to start Google OAuth: ${err.message}`);
     }
   };
 
   // Meta OAuth Initiation
   const handleConnectMeta = async (customRedirectUri) => {
+    // Open new tab synchronously during user click to prevent popup blockers
+    const newTab = typeof window !== "undefined" ? window.open("about:blank", "_blank") : null;
     try {
       const returnUrl =
         typeof window !== "undefined"
@@ -266,15 +294,25 @@ export default function AdAccountsSection() {
             : "http://localhost:5000/api/v1/meta/callback";
       const data = await api.getMetaAdsAuthUrl({ returnUrl, redirectUri: redirectUriToUse });
       if (data?.authUrl) {
-        window.location.href = data.authUrl;
+        if (newTab && !newTab.closed) {
+          newTab.location.href = data.authUrl;
+        } else {
+          window.open(data.authUrl, "_blank", "noopener,noreferrer");
+        }
+      } else {
+        newTab?.close();
+        throw new Error("Unable to retrieve Meta Ads authorization URL.");
       }
     } catch (err) {
+      newTab?.close();
       showToast(`Unable to start Meta OAuth: ${err.message}`);
     }
   };
 
   // Snapchat OAuth Initiation
   const handleConnectSnapchat = async (customRedirectUri) => {
+    // Open new tab synchronously during user click to prevent popup blockers
+    const newTab = typeof window !== "undefined" ? window.open("about:blank", "_blank") : null;
     try {
       const returnUrl =
         typeof window !== "undefined"
@@ -286,9 +324,17 @@ export default function AdAccountsSection() {
       }
       const data = await api.getSnapchatAuthUrl(params);
       if (data?.authUrl) {
-        window.location.href = data.authUrl;
+        if (newTab && !newTab.closed) {
+          newTab.location.href = data.authUrl;
+        } else {
+          window.open(data.authUrl, "_blank", "noopener,noreferrer");
+        }
+      } else {
+        newTab?.close();
+        throw new Error("Unable to retrieve Snapchat authorization URL.");
       }
     } catch (err) {
+      newTab?.close();
       showToast(`Unable to start Snapchat OAuth: ${err.message}`);
     }
   };
