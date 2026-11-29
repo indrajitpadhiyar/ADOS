@@ -61,6 +61,12 @@ describe("Meta Ads & Auth Security Test Suite (Offline Unit & Integration)", () 
         assert.ok(state, "Cryptographic state must be generated");
         assert.equal(state.length, 64, "32-byte hex state must be 64 characters long");
 
+        const parsedUrl = new URL(authUrl);
+        const requestedScope = parsedUrl.searchParams.get("scope");
+        assert.equal(requestedScope, "public_profile,ads_read", "Scope must strictly be public_profile,ads_read");
+        assert.ok(!requestedScope.includes("read_insights"), "Scope must NOT include invalid read_insights");
+        assert.ok(!requestedScope.includes("ads_management"), "Scope must NOT include ads_management for read-only analytics");
+
         assert.ok(createdDoc, "OAuthState record must be created in database");
         assert.equal(createdDoc.state, state);
         assert.equal(createdDoc.platform, "meta");
@@ -413,6 +419,159 @@ describe("Meta Ads & Auth Security Test Suite (Offline Unit & Integration)", () 
         PlatformCredential.findOne = originalCredFindOne;
         AdConnection.find = originalConnFind;
         AdConnection.findOne = originalConnFindOne;
+        global.fetch = originalFetch;
+      }
+    });
+  });
+
+  describe("7. Meta Webhook Verification & HMAC Security", () => {
+    test("verifies valid challenge token and echoes hub.challenge", () => {
+      const mode = "subscribe";
+      const token = env.META_WEBHOOK_VERIFY_TOKEN || "ados_meta_webhook_secret_2026";
+      const challenge = "1158201292";
+
+      const result = MetaAdsService.verifyWebhook(mode, token, challenge);
+      assert.equal(result, challenge, "Must echo challenge on matching verify_token");
+    });
+
+    test("rejects mismatched verify_token with 403 Forbidden", () => {
+      assert.throws(
+        () => {
+          MetaAdsService.verifyWebhook("subscribe", "wrong_token", "1158201292");
+        },
+        (err) => {
+          assert.equal(err.statusCode, 403);
+          assert.match(err.message, /verification failed/i);
+          return true;
+        }
+      );
+    });
+
+    test("handles valid webhook event payload with HMAC-SHA256 signature", async () => {
+      const payload = {
+        object: "ad_account",
+        entry: [{ id: "act_101", time: 1690000000 }],
+      };
+      const rawString = JSON.stringify(payload);
+      const signature = crypto
+        .createHmac("sha256", env.META_APP_SECRET)
+        .update(rawString)
+        .digest("hex");
+
+      const result = await MetaAdsService.handleWebhookEvent(payload, `sha256=${signature}`);
+      assert.equal(result.received, true, "Must acknowledge event receipt");
+    });
+  });
+
+  describe("8. Meta Ad Sets & Ads Analytics Retrieval", () => {
+    test("getAdSets and getAds query appropriate endpoints and return cleanly", async () => {
+      const mockUserId = "507f1f77bcf86cd799439011";
+      const rawToken = "EAAGm0PX4ZCpsBA...valid_token";
+      const encToken = CryptoUtil.encrypt(rawToken);
+
+      const originalCredFindOne = PlatformCredential.findOne;
+      const originalConnFind = AdConnection.find;
+      const originalFetch = global.fetch;
+
+      PlatformCredential.findOne = () => ({
+        select: () =>
+          Promise.resolve({
+            userId: mockUserId,
+            status: "Connected",
+            encryptedAccessToken: encToken,
+          }),
+      });
+
+      AdConnection.find = () => ({
+        lean: async () => [
+          {
+            userId: mockUserId,
+            platform: "meta",
+            externalAccountId: "act_12345",
+            accountName: "Brand Ad Account",
+            selected: true,
+          },
+        ],
+      });
+
+      global.fetch = async (url) => {
+        if (url.includes("/adsets")) {
+          return {
+            ok: true,
+            json: async () => ({
+              data: [
+                {
+                  id: "adset_1",
+                  name: "Retargeting Ad Set",
+                  status: "ACTIVE",
+                  campaign_id: "camp_1",
+                  daily_budget: "5000",
+                  insights: {
+                    data: [
+                      {
+                        spend: "120.50",
+                        impressions: "4500",
+                        clicks: "150",
+                        cpc: "0.80",
+                        ctr: "3.33",
+                        cpm: "26.78",
+                        reach: "3800",
+                      },
+                    ],
+                  },
+                },
+              ],
+            }),
+          };
+        }
+
+        if (url.includes("/ads")) {
+          return {
+            ok: true,
+            json: async () => ({
+              data: [
+                {
+                  id: "ad_1",
+                  name: "Hero Video Ad",
+                  status: "ACTIVE",
+                  adset_id: "adset_1",
+                  campaign_id: "camp_1",
+                  insights: {
+                    data: [
+                      {
+                        spend: "60.25",
+                        impressions: "2250",
+                        clicks: "75",
+                        cpc: "0.80",
+                        ctr: "3.33",
+                        cpm: "26.78",
+                        reach: "1900",
+                      },
+                    ],
+                  },
+                },
+              ],
+            }),
+          };
+        }
+
+        return { ok: true, json: async () => ({ data: [] }) };
+      };
+
+      try {
+        const adSets = await MetaAdsService.getAdSets(mockUserId);
+        assert.equal(adSets.length, 1);
+        assert.equal(adSets[0].name, "Retargeting Ad Set");
+        assert.equal(adSets[0].dailyBudget, 50); // 5000 cents / 100
+        assert.equal(adSets[0].spend, 120.5);
+
+        const ads = await MetaAdsService.getAds(mockUserId);
+        assert.equal(ads.length, 1);
+        assert.equal(ads[0].name, "Hero Video Ad");
+        assert.equal(ads[0].spend, 60.25);
+      } finally {
+        PlatformCredential.findOne = originalCredFindOne;
+        AdConnection.find = originalConnFind;
         global.fetch = originalFetch;
       }
     });

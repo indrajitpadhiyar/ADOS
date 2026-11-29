@@ -34,7 +34,12 @@ export class MetaAdsService {
    * Generates Meta OAuth authorization URL with cryptographically secure random state
    * Stored in MongoDB with automatic TTL expiry and one-time use flag
    */
-  static async generateAuthUrl(userId) {
+  /**
+   * Generates Meta OAuth authorization URL with cryptographically secure random state
+   * Stored in MongoDB with automatic TTL expiry and one-time use flag.
+   * Strictly requests official read-only scopes: public_profile, ads_read.
+   */
+  static async generateAuthUrl(userId, customRedirectUri = null, returnUrl = null) {
     if (!env.META_APP_ID || !env.META_APP_SECRET) {
       throw ApiError.badRequest(
         "Meta App ID and Secret are not configured on the server. Please set META_APP_ID and META_APP_SECRET in backend environment variables."
@@ -45,27 +50,39 @@ export class MetaAdsService {
     const state = crypto.randomBytes(32).toString("hex");
     const expiresAt = new Date(Date.now() + 10 * 60 * 1000); // 10 minutes TTL
 
+    const callbackUri =
+      (typeof customRedirectUri === "string" && customRedirectUri.trim()) ||
+      env.META_CALLBACK_URL ||
+      env.META_REDIRECT_URI;
+
     await OAuthState.create({
       state,
       userId,
       platform: "meta",
       expiresAt,
       used: false,
+      metadata: {
+        redirectUri: callbackUri,
+        returnUrl: returnUrl || null,
+      },
     });
 
     const authUrl = new URL(`https://www.facebook.com/${GRAPH_VERSION}/dialog/oauth`);
-    const callbackUri = env.META_CALLBACK_URL || env.META_REDIRECT_URI;
     authUrl.searchParams.set("client_id", env.META_APP_ID);
     authUrl.searchParams.set("redirect_uri", callbackUri);
     authUrl.searchParams.set("state", state);
     authUrl.searchParams.set("response_type", "code");
 
-    // Direct scopes for full read & campaign management insights (including public_profile for user identity)
-    authUrl.searchParams.set("scope", "public_profile,ads_read,read_insights,ads_management");
+    // Strictly supported read-only Meta Ads analytics scopes.
+    // NOTE: 'read_insights' is an invalid scope on Meta Marketing API and triggers "Invalid Scopes: read_insights".
+    // 'ads_management' is omitted because ADOS operates in read-only telemetry mode.
+    // 'business_management' is omitted because /me/adaccounts functions with ads_read.
+    authUrl.searchParams.set("scope", "public_profile,ads_read");
 
     return {
       authUrl: authUrl.toString(),
       state,
+      redirectUri: callbackUri,
     };
   }
 
@@ -102,8 +119,11 @@ export class MetaAdsService {
       throw ApiError.internal("Meta credentials are not configured on the server.");
     }
 
-    // 1. Exchange authorization code for user access token
-    const callbackUri = env.META_CALLBACK_URL || env.META_REDIRECT_URI;
+    // 1. Exchange authorization code for user access token using the exact callback URI
+    const callbackUri =
+      stateRecord.metadata?.redirectUri ||
+      env.META_CALLBACK_URL ||
+      env.META_REDIRECT_URI;
     const tokenUrl = new URL(`${GRAPH_API_BASE}/oauth/access_token`);
     tokenUrl.searchParams.set("client_id", env.META_APP_ID);
     tokenUrl.searchParams.set("client_secret", env.META_APP_SECRET);
@@ -139,7 +159,10 @@ export class MetaAdsService {
       // Continue with initial access token if exchange fails
     }
 
-    return this.persistConnection(userId, accessToken, expiresInSeconds);
+    const status = await this.persistConnection(userId, accessToken, expiresInSeconds);
+    return Object.assign(status, {
+      returnUrl: stateRecord.metadata?.returnUrl || null,
+    });
   }
 
   /**
@@ -705,6 +728,229 @@ export class MetaAdsService {
       currency: result.summary.currency,
       campaigns: result.campaigns,
     };
+  }
+
+  /**
+   * Retrieves Ad Sets for an account or specific campaign
+   */
+  static async getAdSets(userId, { accountId, campaignId, dateRange = "last_30_days", limit = 50, since, until } = {}) {
+    const credential = await PlatformCredential.findOne({
+      userId,
+      platform: "meta",
+      status: "Connected",
+    }).select("+encryptedAccessToken");
+
+    if (!credential) {
+      throw ApiError.notFound("No active Meta Ads connection found. Please connect your Meta account first.");
+    }
+
+    const accessToken = CryptoUtil.decrypt(credential.encryptedAccessToken);
+    if (!accessToken) {
+      throw ApiError.unauthorized("Could not decrypt Meta access token. Reauthorization required.");
+    }
+
+    let targetConnections = [];
+    if (accountId) {
+      const actId = accountId.startsWith("act_") ? accountId : `act_${accountId}`;
+      const conn = await AdConnection.findOne({ userId, platform: "meta", externalAccountId: actId }).lean();
+      if (!conn) {
+        throw ApiError.notFound(`Meta Ad Account ${accountId} not found or unauthorized for this user.`);
+      }
+      targetConnections = [conn];
+    } else {
+      targetConnections = await AdConnection.find({ userId, platform: "meta", selected: true }).lean();
+      if (targetConnections.length === 0) {
+        targetConnections = await AdConnection.find({ userId, platform: "meta" }).lean();
+      }
+    }
+
+    if (targetConnections.length === 0) {
+      return [];
+    }
+
+    let dateParams = "";
+    if (since && until) {
+      dateParams = `time_range={'since':'${since}','until':'${until}'}`;
+    } else {
+      const preset = DATE_PRESET_MAP[dateRange] || "last_30d";
+      dateParams = `date_preset=${preset}`;
+    }
+
+    const fields = `id,name,status,campaign_id,daily_budget,lifetime_budget,insights.${dateParams}{spend,impressions,clicks,cpc,ctr,cpm,reach}`;
+    const allAdSets = [];
+
+    for (const conn of targetConnections) {
+      const parentId = campaignId ? campaignId : conn.externalAccountId;
+      const url = `${GRAPH_API_BASE}/${parentId}/adsets?fields=${encodeURIComponent(fields)}&limit=${Math.min(
+        Number(limit) || 50,
+        100
+      )}&access_token=${accessToken}`;
+
+      try {
+        const res = await fetch(url);
+        const data = await res.json();
+        if (data.data && Array.isArray(data.data)) {
+          for (const item of data.data) {
+            const ins = item.insights?.data?.[0] || {};
+            allAdSets.push({
+              id: item.id,
+              name: item.name,
+              status: item.status,
+              campaignId: item.campaign_id,
+              dailyBudget: item.daily_budget ? Number(item.daily_budget) / 100 : null,
+              lifetimeBudget: item.lifetime_budget ? Number(item.lifetime_budget) / 100 : null,
+              spend: Number(ins.spend || 0),
+              impressions: Number(ins.impressions || 0),
+              clicks: Number(ins.clicks || 0),
+              cpc: Number(ins.cpc || 0),
+              ctr: Number(ins.ctr || 0),
+              cpm: Number(ins.cpm || 0),
+              reach: Number(ins.reach || 0),
+              accountId: conn.externalAccountId,
+            });
+          }
+        }
+      } catch (err) {
+        console.warn(`[Meta Ads] Error fetching adsets for ${parentId}:`, err.message);
+      }
+    }
+
+    return allAdSets;
+  }
+
+  /**
+   * Retrieves Ads for an account, adset, or campaign
+   */
+  static async getAds(userId, { accountId, adsetId, campaignId, dateRange = "last_30_days", limit = 50, since, until } = {}) {
+    const credential = await PlatformCredential.findOne({
+      userId,
+      platform: "meta",
+      status: "Connected",
+    }).select("+encryptedAccessToken");
+
+    if (!credential) {
+      throw ApiError.notFound("No active Meta Ads connection found. Please connect your Meta account first.");
+    }
+
+    const accessToken = CryptoUtil.decrypt(credential.encryptedAccessToken);
+    if (!accessToken) {
+      throw ApiError.unauthorized("Could not decrypt Meta access token. Reauthorization required.");
+    }
+
+    let targetConnections = [];
+    if (accountId) {
+      const actId = accountId.startsWith("act_") ? accountId : `act_${accountId}`;
+      const conn = await AdConnection.findOne({ userId, platform: "meta", externalAccountId: actId }).lean();
+      if (!conn) {
+        throw ApiError.notFound(`Meta Ad Account ${accountId} not found or unauthorized for this user.`);
+      }
+      targetConnections = [conn];
+    } else {
+      targetConnections = await AdConnection.find({ userId, platform: "meta", selected: true }).lean();
+      if (targetConnections.length === 0) {
+        targetConnections = await AdConnection.find({ userId, platform: "meta" }).lean();
+      }
+    }
+
+    if (targetConnections.length === 0) {
+      return [];
+    }
+
+    let dateParams = "";
+    if (since && until) {
+      dateParams = `time_range={'since':'${since}','until':'${until}'}`;
+    } else {
+      const preset = DATE_PRESET_MAP[dateRange] || "last_30d";
+      dateParams = `date_preset=${preset}`;
+    }
+
+    const fields = `id,name,status,adset_id,campaign_id,creative{id,name,title,body},insights.${dateParams}{spend,impressions,clicks,cpc,ctr,cpm,reach}`;
+    const allAds = [];
+
+    for (const conn of targetConnections) {
+      const parentId = adsetId ? adsetId : campaignId ? campaignId : conn.externalAccountId;
+      const url = `${GRAPH_API_BASE}/${parentId}/ads?fields=${encodeURIComponent(fields)}&limit=${Math.min(
+        Number(limit) || 50,
+        100
+      )}&access_token=${accessToken}`;
+
+      try {
+        const res = await fetch(url);
+        const data = await res.json();
+        if (data.data && Array.isArray(data.data)) {
+          for (const item of data.data) {
+            const ins = item.insights?.data?.[0] || {};
+            allAds.push({
+              id: item.id,
+              name: item.name,
+              status: item.status,
+              adsetId: item.adset_id,
+              campaignId: item.campaign_id,
+              creative: item.creative || null,
+              spend: Number(ins.spend || 0),
+              impressions: Number(ins.impressions || 0),
+              clicks: Number(ins.clicks || 0),
+              cpc: Number(ins.cpc || 0),
+              ctr: Number(ins.ctr || 0),
+              cpm: Number(ins.cpm || 0),
+              reach: Number(ins.reach || 0),
+              accountId: conn.externalAccountId,
+            });
+          }
+        }
+      } catch (err) {
+        console.warn(`[Meta Ads] Error fetching ads for ${parentId}:`, err.message);
+      }
+    }
+
+    return allAds;
+  }
+
+  /**
+   * Verifies Meta Webhook challenge during initial endpoint subscription
+   */
+  static verifyWebhook(mode, token, challenge) {
+    const expectedToken = env.META_WEBHOOK_VERIFY_TOKEN || env.META_APP_SECRET || "ados_meta_webhook_secret_2026";
+    if (mode === "subscribe" && token && token === expectedToken) {
+      return challenge;
+    }
+    throw ApiError.forbidden("Meta Webhook verification failed: verify_token mismatch.");
+  }
+
+  /**
+   * Handles incoming Meta Webhook event callbacks with HMAC-SHA256 signature verification
+   */
+  static async handleWebhookEvent(body, signatureHeader = null) {
+    if (signatureHeader && env.META_APP_SECRET) {
+      const signature = signatureHeader.replace(/^sha256=/i, "");
+      const rawString = typeof body === "string" ? body : JSON.stringify(body);
+      const expectedSig = crypto
+        .createHmac("sha256", env.META_APP_SECRET)
+        .update(rawString)
+        .digest("hex");
+
+      const sigBuffer = Buffer.from(signature, "hex");
+      const expectedBuffer = Buffer.from(expectedSig, "hex");
+
+      if (
+        sigBuffer.length !== expectedBuffer.length ||
+        !crypto.timingSafeEqual(sigBuffer, expectedBuffer)
+      ) {
+        console.warn("[Meta Webhook] Warning: Invalid X-Hub-Signature-256 rejected.");
+        throw ApiError.unauthorized("Invalid Meta webhook signature.");
+      }
+    }
+
+    const payload = typeof body === "string" ? JSON.parse(body) : body;
+    console.log(`[Meta Webhook] Received webhook notification: object=${payload?.object}, entries=${payload?.entry?.length || 0}`);
+
+    if (Array.isArray(payload?.entry)) {
+      for (const entry of payload.entry) {
+        console.log(`[Meta Webhook] Entry ID: ${entry.id}, Time: ${entry.time}`);
+      }
+    }
+
+    return { received: true };
   }
 
   /**

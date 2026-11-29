@@ -252,9 +252,19 @@ export default function AdAccountsSection() {
   };
 
   // Meta OAuth Initiation
-  const handleConnectMeta = async () => {
+  const handleConnectMeta = async (customRedirectUri) => {
     try {
-      const data = await api.getMetaAdsAuthUrl();
+      const returnUrl =
+        typeof window !== "undefined"
+          ? `${window.location.origin}/ad-accounts`
+          : undefined;
+      const redirectUriToUse =
+        typeof customRedirectUri === "string" && customRedirectUri
+          ? customRedirectUri
+          : isProd
+            ? "https://adosbackend.onrender.com/api/v1/meta/callback"
+            : "http://localhost:5000/api/v1/meta/callback";
+      const data = await api.getMetaAdsAuthUrl({ returnUrl, redirectUri: redirectUriToUse });
       if (data?.authUrl) {
         window.location.href = data.authUrl;
       }

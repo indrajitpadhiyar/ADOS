@@ -50,7 +50,7 @@ const metaAdsAccountSchema = new mongoose.Schema(
     },
     scope: {
       type: String,
-      default: "ads_read,read_insights",
+      default: "ads_read",
     },
     metaUserId: {
       type: String,

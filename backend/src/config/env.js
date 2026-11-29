@@ -180,6 +180,13 @@ const envSchema = z.object({
               ? "https://adosbackend.onrender.com/api/v1/meta/callback"
               : "http://localhost:5000/api/v1/meta/callback"),
     ),
+  META_WEBHOOK_VERIFY_TOKEN: z
+    .string()
+    .default(
+      process.env.META_WEBHOOK_VERIFY_TOKEN ||
+        process.env.META_APP_SECRET ||
+        "ados_meta_webhook_secret_2026",
+    ),
   SNAPCHAT_CLIENT_ID: z
     .string()
     .optional()

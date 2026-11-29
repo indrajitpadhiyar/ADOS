@@ -379,8 +379,12 @@ export const api = {
     return handleResponse(res);
   },
 
-  async getMetaAdsAuthUrl() {
-    const res = await fetch(`${API_BASE}/meta/auth-url`, {
+  async getMetaAdsAuthUrl(params = {}) {
+    const query = new URLSearchParams();
+    if (params.redirectUri || params.redirect_uri) query.append("redirect_uri", params.redirectUri || params.redirect_uri);
+    if (params.returnUrl || params.return_url) query.append("return_url", params.returnUrl || params.return_url);
+    const qs = query.toString() ? `?${query.toString()}` : "";
+    const res = await fetch(`${API_BASE}/meta/auth-url${qs}`, {
       method: "GET",
       headers: getHeaders(),
       credentials: "include",
@@ -431,6 +435,43 @@ export const api = {
 
   async getMetaAdsCampaigns(params = {}) {
     return this.getMetaAdsAnalytics(params);
+  },
+
+  async getMetaAdsAdSets(params = {}) {
+    const query = new URLSearchParams();
+    if (params.accountId) query.append("accountId", params.accountId);
+    if (params.campaignId) query.append("campaignId", params.campaignId);
+    if (params.dateRange) query.append("dateRange", params.dateRange);
+    if (params.since) query.append("since", params.since);
+    if (params.until) query.append("until", params.until);
+    if (params.limit) query.append("limit", params.limit);
+
+    const qs = query.toString() ? `?${query.toString()}` : "";
+    const res = await fetch(`${API_BASE}/meta/adsets${qs}`, {
+      method: "GET",
+      headers: getHeaders(),
+      credentials: "include",
+    });
+    return handleResponse(res);
+  },
+
+  async getMetaAdsAds(params = {}) {
+    const query = new URLSearchParams();
+    if (params.accountId) query.append("accountId", params.accountId);
+    if (params.adsetId) query.append("adsetId", params.adsetId);
+    if (params.campaignId) query.append("campaignId", params.campaignId);
+    if (params.dateRange) query.append("dateRange", params.dateRange);
+    if (params.since) query.append("since", params.since);
+    if (params.until) query.append("until", params.until);
+    if (params.limit) query.append("limit", params.limit);
+
+    const qs = query.toString() ? `?${query.toString()}` : "";
+    const res = await fetch(`${API_BASE}/meta/ads${qs}`, {
+      method: "GET",
+      headers: getHeaders(),
+      credentials: "include",
+    });
+    return handleResponse(res);
   },
 
   async disconnectMetaAds() {

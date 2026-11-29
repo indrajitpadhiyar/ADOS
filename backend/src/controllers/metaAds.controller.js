@@ -11,7 +11,13 @@ export const MetaAdsController = {
    */
   connect: asyncHandler(async (req, res) => {
     const userId = req.user._id;
-    const { authUrl, state } = await MetaAdsService.generateAuthUrl(userId);
+    const requestedRedirectUri = req.query.redirect_uri || req.query.redirectUri;
+    const returnUrl = req.query.return_url || req.query.returnUrl;
+    const { authUrl, state, redirectUri } = await MetaAdsService.generateAuthUrl(
+      userId,
+      requestedRedirectUri,
+      returnUrl
+    );
 
     const acceptsHtml = req.headers.accept?.includes("text/html");
     const wantsRedirect = req.query.redirect === "true" || acceptsHtml;
@@ -23,6 +29,7 @@ export const MetaAdsController = {
     return ApiResponse.success(res, "Meta Ads authorization URL generated successfully", {
       authUrl,
       state,
+      redirectUri,
     });
   }),
 
@@ -31,11 +38,18 @@ export const MetaAdsController = {
    */
   getAuthUrl: asyncHandler(async (req, res) => {
     const userId = req.user._id;
-    const { authUrl, state } = await MetaAdsService.generateAuthUrl(userId);
+    const requestedRedirectUri = req.query.redirect_uri || req.query.redirectUri;
+    const returnUrl = req.query.return_url || req.query.returnUrl;
+    const { authUrl, state, redirectUri } = await MetaAdsService.generateAuthUrl(
+      userId,
+      requestedRedirectUri,
+      returnUrl
+    );
 
     return ApiResponse.success(res, "Meta Ads authorization URL generated successfully", {
       authUrl,
       state,
+      redirectUri,
     });
   }),
 
@@ -53,8 +67,28 @@ export const MetaAdsController = {
     return ApiResponse.success(res, "Meta Ads connected successfully with access token", status);
   }),
 
-  
+  /**
+   * GET /api/v1/meta/callback & /api/v1/meta-ads/callback
+   * Public OAuth callback endpoint & fallback webhook handler
+   */
   handleCallback: asyncHandler(async (req, res) => {
+    // 1. Support Meta Webhook verification if accidentally routed to callback URL
+    if (req.query["hub.mode"] === "subscribe") {
+      const challenge = MetaAdsService.verifyWebhook(
+        req.query["hub.mode"],
+        req.query["hub.verify_token"],
+        req.query["hub.challenge"]
+      );
+      return res.status(200).send(challenge);
+    }
+
+    // 2. Support Meta Webhook event POST if sent to callback URL
+    if (req.method === "POST" && (req.body?.object || req.headers["x-hub-signature-256"])) {
+      const sig = req.headers["x-hub-signature-256"];
+      await MetaAdsService.handleWebhookEvent(req.body, sig);
+      return res.status(200).send("EVENT_RECEIVED");
+    }
+
     const code = req.query.code || req.body?.code;
     const state = req.query.state || req.body?.state;
     const error = req.query.error || req.body?.error;
@@ -79,13 +113,14 @@ export const MetaAdsController = {
     }
 
     try {
-      const status = await MetaAdsService.handleOAuthCallback(code, state);
+      const result = await MetaAdsService.handleOAuthCallback(code, state);
+      const targetUrl = result?.returnUrl || `${redirectBase}?meta_ads_success=true`;
 
       if (isBrowserRedirect) {
-        return res.redirect(`${redirectBase}?meta_ads_success=true`);
+        return res.redirect(targetUrl);
       }
 
-      return ApiResponse.success(res, "Meta Ads account successfully connected!", status);
+      return ApiResponse.success(res, "Meta Ads account successfully connected!", result);
     } catch (err) {
       if (isBrowserRedirect) {
         return res.redirect(
@@ -94,6 +129,29 @@ export const MetaAdsController = {
       }
       throw err;
     }
+  }),
+
+  /**
+   * GET /api/v1/meta/webhook & /api/v1/meta-ads/webhook
+   * Official Meta Webhook verification handshake endpoint
+   */
+  verifyWebhook: asyncHandler(async (req, res) => {
+    const mode = req.query["hub.mode"];
+    const token = req.query["hub.verify_token"];
+    const challenge = req.query["hub.challenge"];
+
+    const response = MetaAdsService.verifyWebhook(mode, token, challenge);
+    return res.status(200).send(response);
+  }),
+
+  /**
+   * POST /api/v1/meta/webhook & /api/v1/meta-ads/webhook
+   * Official Meta Webhook event receiver
+   */
+  handleWebhook: asyncHandler(async (req, res) => {
+    const signature = req.headers["x-hub-signature-256"];
+    await MetaAdsService.handleWebhookEvent(req.body, signature);
+    return res.status(200).send("EVENT_RECEIVED");
   }),
 
   /**
@@ -150,6 +208,45 @@ export const MetaAdsController = {
     });
 
     return ApiResponse.success(res, "Meta Ads analytics retrieved successfully", analyticsData);
+  }),
+
+  /**
+   * GET /api/v1/meta/adsets & /api/v1/meta-ads/adsets
+   */
+  getAdSets: asyncHandler(async (req, res) => {
+    const userId = req.user._id;
+    const { accountId, campaignId, dateRange = "last_30_days", limit = 50, since, until } = req.query;
+
+    const adSets = await MetaAdsService.getAdSets(userId, {
+      accountId,
+      campaignId,
+      dateRange,
+      limit,
+      since,
+      until,
+    });
+
+    return ApiResponse.success(res, "Meta Ad Sets retrieved successfully", adSets);
+  }),
+
+  /**
+   * GET /api/v1/meta/ads & /api/v1/meta-ads/ads
+   */
+  getAds: asyncHandler(async (req, res) => {
+    const userId = req.user._id;
+    const { accountId, adsetId, campaignId, dateRange = "last_30_days", limit = 50, since, until } = req.query;
+
+    const ads = await MetaAdsService.getAds(userId, {
+      accountId,
+      adsetId,
+      campaignId,
+      dateRange,
+      limit,
+      since,
+      until,
+    });
+
+    return ApiResponse.success(res, "Meta Ads retrieved successfully", ads);
   }),
 
   /**
