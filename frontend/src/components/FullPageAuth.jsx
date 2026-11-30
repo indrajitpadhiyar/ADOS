@@ -82,7 +82,7 @@ export default function FullPageAuth({ onLoginSuccess }) {
 
   const GOOGLE_CLIENT_ID =
     import.meta.env?.VITE_GOOGLE_CLIENT_ID ||
-    "821131046800-porffpf9he7l4b7v61gfo0gs6bg7fjmu.apps.googleusercontent.com";
+    "77260359286-0pbl19ir2ntpdtgqpdovjlledad9e4nb.apps.googleusercontent.com";
   const isProd =
     typeof window !== "undefined" &&
     !window.location.hostname.includes("localhost") &&
@@ -232,7 +232,7 @@ export default function FullPageAuth({ onLoginSuccess }) {
     const frontendRedirectUri =
       typeof window !== "undefined"
         ? `${window.location.origin}/auth`
-        : "https://adoshub.online/auth";
+        : "https://ados.online/auth";
 
     const redirectUri =
       typeof preferredRedirectUri === "string" && preferredRedirectUri
@@ -247,7 +247,7 @@ export default function FullPageAuth({ onLoginSuccess }) {
         origin:
           typeof window !== "undefined"
             ? window.location.origin
-            : "https://adoshub.online",
+            : "https://ados.online",
         redirectUri,
         t: Date.now(),
       };

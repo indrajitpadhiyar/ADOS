@@ -64,6 +64,10 @@ const allowedOrigins = [
   ...configuredOrigins,
   "http://localhost:5173",
   "http://127.0.0.1:5173",
+  "https://ados.online",
+  "https://www.ados.online",
+  "http://ados.online",
+  "http://www.ados.online",
   "https://adoshub.online",
   "https://www.adoshub.online",
   "http://adoshub.online",
@@ -84,11 +88,14 @@ app.use(
       if (allowedOrigins.includes(origin)) {
         return callback(null, true);
       }
-      // Allow any official Render deployment subdomains (e.g. ados-4hxi.onrender.com) and custom domains
+      // Allow any official Render deployment subdomains and custom domains
       try {
         const hostname = new URL(origin).hostname;
         if (
           hostname.endsWith(".onrender.com") ||
+          hostname === "ados.online" ||
+          hostname === "www.ados.online" ||
+          hostname.endsWith(".ados.online") ||
           hostname === "adoshub.online" ||
           hostname === "www.adoshub.online" ||
           hostname.endsWith(".adoshub.online") ||

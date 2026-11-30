@@ -33,6 +33,10 @@ const ACCESS_COOKIE_MAX_AGE = 7 * 24 * 60 * 60 * 1000; // 7 days
 const REFRESH_COOKIE_MAX_AGE = 7 * 24 * 60 * 60 * 1000; // 7 days
 
 const ALLOWED_REDIRECT_ORIGINS = [
+  "https://ados.online",
+  "https://www.ados.online",
+  "http://ados.online",
+  "http://www.ados.online",
   "https://adoshub.online",
   "https://www.adoshub.online",
   "http://localhost:5173",

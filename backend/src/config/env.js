@@ -59,7 +59,7 @@ const envSchema = z.object({
       process.env.GOOGLE_CLIENT_ID ||
         process.env.GOOGLE_ADS_CLIENT_ID ||
         process.env.GOOGLE_ADS_CLINT_ID ||
-        "821131046800-porffpf9he7l4b7v61gfo0gs6bg7fjmu.apps.googleusercontent.com",
+        "77260359286-0pbl19ir2ntpdtgqpdovjlledad9e4nb.apps.googleusercontent.com",
     ),
   GOOGLE_CLIENT_SECRET: z
     .string()
@@ -89,7 +89,7 @@ const envSchema = z.object({
       process.env.GOOGLE_ADS_CLIENT_ID ||
         process.env.GOOGLE_ADS_CLINT_ID ||
         process.env.GOOGLE_CLIENT_ID ||
-        "821131046800-porffpf9he7l4b7v61gfo0gs6bg7fjmu.apps.googleusercontent.com",
+        "77260359286-0pbl19ir2ntpdtgqpdovjlledad9e4nb.apps.googleusercontent.com",
     ),
   GOOGLE_ADS_CLIENT_SECRET: z
     .string()
