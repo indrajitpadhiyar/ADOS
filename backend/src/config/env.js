@@ -59,7 +59,7 @@ const envSchema = z.object({
       process.env.GOOGLE_CLIENT_ID ||
         process.env.GOOGLE_ADS_CLIENT_ID ||
         process.env.GOOGLE_ADS_CLINT_ID ||
-        "77260359286-0pbl19ir2ntpdtgqpdovjlledad9e4nb.apps.googleusercontent.com",
+        (isTest ? "test_google_client_id.apps.googleusercontent.com" : ""),
     ),
   GOOGLE_CLIENT_SECRET: z
     .string()
@@ -89,7 +89,7 @@ const envSchema = z.object({
       process.env.GOOGLE_ADS_CLIENT_ID ||
         process.env.GOOGLE_ADS_CLINT_ID ||
         process.env.GOOGLE_CLIENT_ID ||
-        "77260359286-0pbl19ir2ntpdtgqpdovjlledad9e4nb.apps.googleusercontent.com",
+        (isTest ? "test_google_client_id.apps.googleusercontent.com" : ""),
     ),
   GOOGLE_ADS_CLIENT_SECRET: z
     .string()
@@ -123,7 +123,12 @@ const envSchema = z.object({
   GOOGLE_ADS_DEVELOPER_TOKEN: z
     .string()
     .optional()
-    .default(process.env.GOOGLE_ADS_DEVELOPER_TOKEN || ""),
+    .default(
+      process.env.GOOGLE_ADS_DEVELOPER_TOKEN ||
+        process.env.GOOGLE_ADS_API_KEY ||
+        process.env.GOOGLE_API_KEY ||
+        "",
+    ),
   META_APP_ID: z
     .string()
     .optional()

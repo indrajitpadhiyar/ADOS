@@ -184,7 +184,6 @@ describe("Google Ads OAuth Integration Test Suite", () => {
     test("syncAccessibleCustomers fails with clear error if developer token is missing", async () => {
       const mockUserId = "507f1f77bcf86cd799439011";
       const originalFindOne = GoogleAdsAccount.findOne;
-      const originalDevToken = env.GOOGLE_ADS_DEVELOPER_TOKEN;
 
       GoogleAdsAccount.findOne = () => ({
         select: () =>

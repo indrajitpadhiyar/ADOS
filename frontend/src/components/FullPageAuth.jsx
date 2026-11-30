@@ -81,8 +81,7 @@ export default function FullPageAuth({ onLoginSuccess }) {
   }, []);
 
   const GOOGLE_CLIENT_ID =
-    import.meta.env?.VITE_GOOGLE_CLIENT_ID ||
-    "77260359286-0pbl19ir2ntpdtgqpdovjlledad9e4nb.apps.googleusercontent.com";
+    import.meta.env?.VITE_GOOGLE_CLIENT_ID || "";
   const isProd =
     typeof window !== "undefined" &&
     !window.location.hostname.includes("localhost") &&
