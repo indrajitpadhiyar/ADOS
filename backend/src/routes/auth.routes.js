@@ -51,6 +51,11 @@ const handleAnyOAuthRedirect = (req, res, next) => {
 router.get("/", handleAnyOAuthRedirect);
 router.get("/callback", handleAnyOAuthRedirect);
 router.get("/google/callback", handleAnyOAuthRedirect);
+router.get("/config", (req, res) => {
+  return ApiResponse.success(res, "Auth config", {
+    googleClientId: env.GOOGLE_CLIENT_ID || "",
+  });
+});
 
 router.post("/register", authLimiter, validate(registerSchema), AuthController.register);
 router.post("/login", authLimiter, validate(loginSchema), AuthController.login);

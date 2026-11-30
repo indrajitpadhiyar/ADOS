@@ -80,8 +80,10 @@ export default function FullPageAuth({ onLoginSuccess }) {
     };
   }, []);
 
-  const GOOGLE_CLIENT_ID =
-    import.meta.env?.VITE_GOOGLE_CLIENT_ID || "";
+  const [googleClientId, setGoogleClientId] = useState(
+    import.meta.env?.VITE_GOOGLE_CLIENT_ID ||
+      "77260359286-cqqnu3keolm01e0tvtuuc14vtl3m8csj.apps.googleusercontent.com",
+  );
   const isProd =
     typeof window !== "undefined" &&
     !window.location.hostname.includes("localhost") &&
@@ -105,6 +107,18 @@ export default function FullPageAuth({ onLoginSuccess }) {
     : `${resolvedApiUrl}/api/v1`;
   const API_BASE_URL = `${API_BASE}/auth`;
 
+  // Dynamically sync active Google Client ID from backend config
+  useEffect(() => {
+    fetch(`${API_BASE_URL}/config`)
+      .then((res) => res.json())
+      .then((data) => {
+        if (data?.data?.googleClientId) {
+          setGoogleClientId(data.data.googleClientId);
+        }
+      })
+      .catch(() => {});
+  }, [API_BASE_URL]);
+
   const [isGoogleLoaded, setIsGoogleLoaded] = useState(false);
   const googleBtnRef = useRef(null);
 
@@ -112,9 +126,9 @@ export default function FullPageAuth({ onLoginSuccess }) {
   useEffect(() => {
     const renderGoogleButton = () => {
       try {
-        if (!window.google?.accounts?.id) return;
+        if (!window.google?.accounts?.id || !googleClientId) return;
         window.google.accounts.id.initialize({
-          client_id: GOOGLE_CLIENT_ID,
+          client_id: googleClientId,
           callback: handleGoogleResponse,
           auto_select: false,
           cancel_on_tap_outside: true,
@@ -156,7 +170,7 @@ export default function FullPageAuth({ onLoginSuccess }) {
       script.onload = renderGoogleButton;
       document.body.appendChild(script);
     }
-  }, [mode, GOOGLE_CLIENT_ID]);
+  }, [mode, googleClientId]);
 
   const handleGoogleResponse = async (response) => {
     const credential = response?.credential;
@@ -260,7 +274,7 @@ export default function FullPageAuth({ onLoginSuccess }) {
     }
 
     return `https://accounts.google.com/o/oauth2/v2/auth?client_id=${encodeURIComponent(
-      GOOGLE_CLIENT_ID
+      googleClientId
     )}&redirect_uri=${encodeURIComponent(
       redirectUri
     )}&response_type=code&scope=openid%20email%20profile&state=${encodeURIComponent(
