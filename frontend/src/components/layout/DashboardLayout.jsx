@@ -162,7 +162,7 @@ export default function DashboardLayout({
     .toUpperCase();
 
   return (
-    <div className="min-h-screen w-full bg-[#f8fafc] text-[#0f172a] font-['Plus_Jakarta_Sans',sans-serif] flex selection:bg-blue-600 selection:text-white">
+    <div className="min-h-screen w-full bg-[#f8fafc] text-[#0f172a] font-['Nunito_Sans',sans-serif] flex selection:bg-blue-600 selection:text-white">
       {/* 1. SIDEBAR */}
       <DashboardSidebar
         activeTab={activeTab}
@@ -215,17 +215,23 @@ export default function DashboardLayout({
                 >
                   <Calendar className="w-3.5 h-3.5 text-slate-500 shrink-0" />
                   <span className="hidden xs:inline">{selectedDateOption.label}</span>
-                  <ChevronDown className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                  <motion.span
+                    animate={{ rotate: isDateRangeOpen ? 180 : 0 }}
+                    transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                    className="flex items-center shrink-0"
+                  >
+                    <ChevronDown className="w-3.5 h-3.5 text-slate-400" />
+                  </motion.span>
                 </button>
 
                 <AnimatePresence>
                   {isDateRangeOpen && (
                     <motion.div
-                      initial={{ opacity: 0, y: 6 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: 6 }}
-                      transition={{ duration: 0.15 }}
-                      className="absolute right-0 mt-1.5 w-44 bg-white rounded-2xl shadow-xl border border-slate-150 p-1.5 z-50 text-xs"
+                      initial={{ opacity: 0, y: -6, scale: 0.97 }}
+                      animate={{ opacity: 1, y: 0, scale: 1 }}
+                      exit={{ opacity: 0, y: -4, scale: 0.97 }}
+                      transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+                      className="absolute right-0 mt-1.5 w-48 bg-white/95 backdrop-blur-xl rounded-2xl shadow-[0_18px_42px_-12px_rgba(15,23,42,0.16)] border border-slate-200/90 p-1.5 z-50 text-xs"
                     >
                       {DATE_RANGE_OPTIONS.map((option) => (
                         <button
@@ -279,17 +285,23 @@ export default function DashboardLayout({
                       {userPlan}
                     </span>
                   </div>
-                  <ChevronDown className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                  <motion.span
+                    animate={{ rotate: isUserMenuOpen ? 180 : 0 }}
+                    transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                    className="flex items-center shrink-0"
+                  >
+                    <ChevronDown className="w-3.5 h-3.5 text-slate-400" />
+                  </motion.span>
                 </button>
 
                 <AnimatePresence>
                   {isUserMenuOpen && (
                     <motion.div
-                      initial={{ opacity: 0, y: 6 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: 6 }}
-                      transition={{ duration: 0.15 }}
-                      className="absolute right-0 mt-1.5 w-48 bg-white rounded-2xl shadow-xl border border-slate-150 p-1.5 z-50 text-xs"
+                      initial={{ opacity: 0, y: -6, scale: 0.97 }}
+                      animate={{ opacity: 1, y: 0, scale: 1 }}
+                      exit={{ opacity: 0, y: -4, scale: 0.97 }}
+                      transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+                      className="absolute right-0 mt-1.5 w-52 bg-white/95 backdrop-blur-xl rounded-2xl shadow-[0_18px_42px_-12px_rgba(15,23,42,0.16)] border border-slate-200/90 p-1.5 z-50 text-xs"
                     >
                       <div className="px-3 py-2 border-b border-slate-100">
                         <p className="font-bold text-slate-900 truncate">{userName}</p>

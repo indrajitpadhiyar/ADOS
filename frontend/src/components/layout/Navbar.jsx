@@ -80,6 +80,10 @@ export default function Navbar({ onOpenContact, onOpenAuth, onOpenDashboard, use
       to: "/results",
     },
     {
+      label: "About Agent",
+      to: "/agent",
+    },
+    {
       label: "About Us",
       to: "/about",
     },
@@ -130,37 +134,6 @@ export default function Navbar({ onOpenContact, onOpenAuth, onOpenDashboard, use
 
           {/* Desktop Navigation Items */}
           <nav className="hidden md:flex items-center gap-1 lg:gap-1.5 text-xs sm:text-[13.5px] font-semibold text-slate-600">
-            {/* Dashboard link is ONLY shown when user is logged in */}
-            {currentUser && (
-              <button
-                type="button"
-                onClick={handleDashboard}
-                className={`relative transition-all duration-200 px-3.5 py-1.5 rounded-full flex items-center gap-1.5 cursor-pointer font-bold ${
-                  isActive("/dashboard")
-                    ? "text-[#0f172a]"
-                    : "text-slate-600 hover:text-[#0f172a] hover:bg-slate-100/70"
-                }`}
-              >
-                {isActive("/dashboard") && (
-                  <motion.div
-                    layoutId="navbar-active-pill"
-                    className="absolute inset-0 bg-slate-900/[0.06] border border-slate-900/10 rounded-full shadow-2xs backdrop-blur-xs"
-                    transition={{
-                      type: "spring",
-                      stiffness: 420,
-                      damping: 30,
-                    }}
-                  />
-                )}
-                <span className="relative z-10 flex items-center gap-1.5">
-                  <span>Dashboard</span>
-                  <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200/80">
-                    Live
-                  </span>
-                </span>
-              </button>
-            )}
-
             {navLinks.map((item) => {
               const active = isActive(item.to);
               return (
@@ -221,24 +194,26 @@ export default function Navbar({ onOpenContact, onOpenAuth, onOpenDashboard, use
               <span className="text-slate-500 hover:text-slate-900 cursor-pointer transition-colors">DE</span>
             </div>
 
-            {/* If user is logged in: show Dashboard button */}
+            {/* If user is logged in: show circular profile photo only */}
             {currentUser ? (
               <button
                 onClick={handleDashboard}
                 type="button"
-                className="inline-flex items-center gap-2 text-xs font-bold px-3 sm:px-4 py-1.5 sm:py-2 rounded-full bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 shadow-2xs transition-all hover:scale-[1.02] active:scale-[0.98] cursor-pointer"
+                title={currentUser.name || currentUser.email || "Account"}
+                aria-label="User profile"
+                className="relative inline-flex items-center justify-center w-9 h-9 rounded-full border border-slate-200/90 bg-white shadow-2xs hover:ring-2 hover:ring-slate-900/15 transition-all hover:scale-105 active:scale-95 cursor-pointer overflow-hidden shrink-0"
               >
                 {currentUser.avatar ? (
                   <img
                     src={currentUser.avatar}
-                    alt={currentUser.name || "User"}
-                    className="w-4 h-4 rounded-full object-cover ring-1 ring-blue-300"
+                    alt={currentUser.name || "Profile"}
+                    className="w-full h-full object-cover"
                   />
                 ) : (
-                  <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+                  <span className="w-full h-full flex items-center justify-center bg-gradient-to-br from-slate-800 to-slate-950 text-white text-xs font-bold">
+                    {(currentUser.name || currentUser.email || "U").slice(0, 2).toUpperCase()}
+                  </span>
                 )}
-                <span>Dashboard</span>
-                <ArrowRight className="w-3.5 h-3.5 text-blue-600" />
               </button>
             ) : (
               /* If user is NOT logged in: show Sign In button */
@@ -280,23 +255,6 @@ export default function Navbar({ onOpenContact, onOpenAuth, onOpenDashboard, use
             className="w-full rounded-none backdrop-blur-2xl bg-white/95 border-b border-slate-200/80 shadow-xl px-5 pt-3 pb-6 space-y-3 overflow-hidden"
           >
             <div className="flex flex-col space-y-1 pt-1 max-w-7xl mx-auto">
-              {currentUser && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setIsMobileMenuOpen(false);
-                    handleDashboard();
-                  }}
-                  className="w-full text-left px-4 py-2.5 rounded-xl bg-blue-50 text-blue-800 font-bold text-sm flex items-center justify-between border border-blue-100"
-                >
-                  <span className="flex items-center gap-2">
-                    <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                    <span>Dashboard Cockpit</span>
-                  </span>
-                  <ArrowRight className="w-4 h-4 text-blue-600" />
-                </button>
-              )}
-
               {navLinks.map((item) => {
                 const active = isActive(item.to);
                 return (
@@ -349,7 +307,7 @@ export default function Navbar({ onOpenContact, onOpenAuth, onOpenDashboard, use
                 Contact Sales & Support
               </Link>
 
-              {!currentUser ? (
+              {!currentUser && (
                 <button
                   type="button"
                   onClick={() => {
@@ -360,18 +318,6 @@ export default function Navbar({ onOpenContact, onOpenAuth, onOpenDashboard, use
                 >
                   <span>Sign In to ADOS</span>
                   <ArrowRight className="w-3.5 h-3.5 text-slate-500" />
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setIsMobileMenuOpen(false);
-                    handleDashboard();
-                  }}
-                  className="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-center text-xs transition-all flex items-center justify-center gap-1.5 cursor-pointer shadow-xs"
-                >
-                  <span>Open Cockpit Dashboard</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
                 </button>
               )}
             </div>

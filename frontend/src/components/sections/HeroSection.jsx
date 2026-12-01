@@ -72,15 +72,6 @@ export default function HeroSection({ onOpenContact }) {
           ref={auroraRightRef}
           className="absolute -bottom-20 -right-20 w-[420px] sm:w-[620px] md:w-[820px] h-[380px] sm:h-[520px] md:h-[640px] rounded-full bg-gradient-to-tl from-[#06b6d4] via-[#38bdf8] to-[#60a5fa] opacity-40 sm:opacity-55 filter blur-[90px] sm:blur-[130px] mix-blend-multiply will-change-transform"
         />
-
-        {/* Subtle Canvas Dot Grid for depth */}
-        <div
-          className="absolute inset-0 opacity-[0.025]"
-          style={{
-            backgroundImage: "radial-gradient(#000000 1px, transparent 1px)",
-            backgroundSize: "28px 28px",
-          }}
-        />
       </div>
 
       {/* Center Main Text Content */}

@@ -1,34 +1,69 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
+import gsap from "gsap";
+import LocomotiveScroll from "locomotive-scroll";
 import {
-  ArrowLeft,
-  Bot,
-  Zap,
-  TrendingUp,
-  ShieldCheck,
   CheckCircle2,
   Bell,
-  ArrowRight,
 } from "lucide-react";
+import InteractiveParticleSphere from "../components/common/InteractiveParticleSphere";
 import agentImg from "../assets/agent.png";
 import PlatformLogo from "../components/common/PlatformLogo";
 
-export default function AgentPage({ user }) {
-  const currentUser = user || (() => {
-    try {
-      const stored = localStorage.getItem("ados_user");
-      return stored ? JSON.parse(stored) : null;
-    } catch {
-      return null;
-    }
-  })();
+export default function AgentPage() {
   const [email, setEmail] = useState("");
   const [submitted, setSubmitted] = useState(false);
   const [loading, setLoading] = useState(false);
+  const heroRef = useRef(null);
 
   useEffect(() => {
     window.scrollTo(0, 0);
+
+    const prefersReducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+    if (prefersReducedMotion) return;
+
+    let locomotiveScroll;
+    try {
+      locomotiveScroll = new LocomotiveScroll({
+        lenisOptions: {
+          wrapper: window,
+          content: document.documentElement,
+          lerp: 0.08,
+          duration: 1.2,
+          orientation: "vertical",
+          gestureOrientation: "vertical",
+          smoothWheel: true,
+          smoothTouch: false,
+          wheelMultiplier: 1.0,
+        },
+      });
+    } catch {
+      // Fallback to CSS scroll-behavior: smooth
+    }
+
+    return () => {
+      if (locomotiveScroll && typeof locomotiveScroll.destroy === "function") {
+        locomotiveScroll.destroy();
+      }
+    };
+  }, []);
+
+  useEffect(() => {
+    const prefersReducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+    if (prefersReducedMotion || !heroRef.current) return;
+
+    const ctx = gsap.context(() => {
+      const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
+      tl.from(".hero-badge", { y: 14, opacity: 0, duration: 0.55 })
+        .from(".hero-sphere", { opacity: 0, duration: 0.45 }, "-=0.25")
+        .from(".hero-heading", { y: 18, opacity: 0, duration: 0.6 }, "-=0.15")
+        .from(".hero-desc", { y: 14, opacity: 0, duration: 0.55 }, "-=0.35")
+        .from(".hero-notify", { y: 14, opacity: 0, duration: 0.55 }, "-=0.3")
+        .from(".hero-platforms", { y: 12, opacity: 0, duration: 0.5 }, "-=0.25");
+    }, heroRef);
+
+    return () => ctx.revert();
   }, []);
 
   const handleNotifySubmit = (e) => {
@@ -43,159 +78,41 @@ export default function AgentPage({ user }) {
   };
 
   return (
-    <div className="min-h-screen w-full bg-[#fafafd] text-[#111113] font-['Plus_Jakarta_Sans',sans-serif] selection:bg-[#ff4a22] selection:text-white relative overflow-x-hidden flex flex-col justify-between">
-      {/* Soft Multi-Color Ambient Glows (White Theme) */}
-      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[720px] h-[440px] bg-gradient-to-b from-orange-100/60 via-purple-100/30 to-transparent blur-[110px] pointer-events-none" />
-      <div className="absolute top-1/4 -right-24 w-[420px] h-[420px] bg-cyan-100/40 rounded-full blur-[110px] pointer-events-none" />
-      <div className="absolute bottom-10 -left-20 w-[440px] h-[440px] bg-amber-100/35 rounded-full blur-[120px] pointer-events-none" />
-
-      {/* Subtle Micro-Grid Texture */}
-      <div
-        className="absolute inset-0 pointer-events-none opacity-[0.02]"
-        style={{
-          backgroundImage:
-            "linear-gradient(#000 1px, transparent 1px), linear-gradient(90deg, #000 1px, transparent 1px)",
-          backgroundSize: "44px 44px",
-        }}
-      />
-
-      {/* ================= HEADER ================= */}
-      <header className="relative z-30 max-w-7xl mx-auto w-full px-6 sm:px-10 py-6 sm:py-8 flex items-center justify-between">
-        <Link
-          to={currentUser ? "/dashboard" : "/"}
-          className="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-slate-700 hover:text-black bg-white hover:bg-slate-50 border border-slate-200/90 shadow-2xs px-4 py-2 rounded-full transition-all duration-200 group"
-        >
-          <ArrowLeft className="w-4 h-4 text-slate-400 group-hover:-translate-x-1 group-hover:text-black transition-all" />
-          <span>{currentUser ? "Back to Dashboard" : "Back to Home"}</span>
-        </Link>
-
-        {/* Brand Link */}
-        <Link to="/" className="flex items-center group">
-          <img
-            src="/ados-logo-dark.png"
-            onError={(e) => {
-              e.currentTarget.onerror = null;
-              e.currentTarget.src = "/ados-logo.png";
-              e.currentTarget.classList.add("brightness-0");
-            }}
-            alt="ADOS"
-            className="h-8 sm:h-9 w-auto object-contain transition-transform group-hover:scale-105 select-none"
-          />
-        </Link>
-
-        {/* Live Training Status Pill */}
-        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-50 border border-emerald-200/80 text-emerald-700 text-xs font-semibold shadow-2xs">
-          <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-          <span className="hidden sm:inline">Model Training in Progress</span>
-          <span className="sm:hidden">In Training</span>
-        </div>
-      </header>
-
+    <div className="min-h-screen w-full bg-[#fcfcfd] text-[#111113] font-['Nunito_Sans',sans-serif] selection:bg-[#ff4a22] selection:text-white relative overflow-x-hidden flex flex-col justify-between">
       {/* ================= MAIN COMING SOON HERO ================= */}
-      <main className="relative z-20 max-w-4xl mx-auto px-6 sm:px-8 py-8 sm:py-14 flex-1 flex flex-col items-center text-center justify-center">
-        
-        {/* Release Tag Pill */}
-        <motion.div
-          initial={{ opacity: 0, y: 15 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
-          className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-white border border-slate-200/90 text-slate-800 text-xs font-bold uppercase tracking-wider shadow-xs mb-6 sm:mb-8"
-        >
-          <Bot className="w-4 h-4 text-[#ff4a22]" />
+      <main
+        ref={heroRef}
+        className="relative z-20 max-w-6xl w-full mx-auto px-4 sm:px-8 pt-24 sm:pt-28 pb-10 flex-1 flex flex-col items-center text-center justify-center"
+      >
+        {/* Redesigned Minimal AI Release Label (No Background) */}
+        <div className="hero-badge inline-flex flex-wrap items-center justify-center gap-2.5 sm:gap-3.5 py-1 font-['Outfit',sans-serif] text-sm sm:text-base md:text-lg font-bold uppercase tracking-[0.2em] text-[#111113] mb-4 sm:mb-6">
+          <span className="relative flex h-2.5 w-2.5">
+          </span>
           <span>ADOS Autonomous AI Agent</span>
-          <span className="w-1.5 h-1.5 rounded-full bg-slate-300" />
-          <span className="text-[#ff4a22] font-black">Coming Soon</span>
-        </motion.div>
+          <span className="text-slate-300 font-light">|</span>
+          <span className="text-[#ff4a22] font-extrabold">Coming Soon</span>
+        </div>
 
-        {/* ================= 3D AI MODEL CENTERPIECE ================= */}
-        <div className="relative mb-8 sm:mb-10 flex items-center justify-center">
-          {/* Ambient Multi-Color Radial Halo */}
-          <div className="absolute w-64 sm:w-80 md:w-96 h-64 sm:h-80 md:h-96 rounded-full bg-gradient-to-tr from-cyan-200/40 via-purple-200/35 to-orange-200/45 blur-3xl pointer-events-none" />
-          <div className="absolute w-72 sm:w-96 md:w-[420px] h-72 sm:h-96 md:h-[420px] rounded-full border border-slate-200/60 pointer-events-none" />
-
-          {/* Floating 3D Agent Character */}
-          <motion.div
-            animate={{
-              y: [-12, 12, -12],
-              rotate: [-1.5, 1.5, -1.5],
-            }}
-            transition={{
-              duration: 4.8,
-              repeat: Infinity,
-              ease: "easeInOut",
-            }}
-            className="relative z-10 w-48 sm:w-64 md:w-72 drop-shadow-[0_25px_45px_rgba(0,0,0,0.14)]"
-          >
-            <img
-              src={agentImg}
-              alt="ADOS Autonomous AI Agent Model"
-              className="w-full h-auto object-contain select-none pointer-events-none"
-            />
-          </motion.div>
-
-          {/* Orbiting Telemetry Chip 1 - Top Right */}
-          <motion.div
-            initial={{ scale: 0, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
-            transition={{ duration: 0.6, delay: 0.3, ease: "backOut" }}
-            className="absolute -top-2 right-0 sm:top-2 sm:-right-10 z-20 bg-white/95 backdrop-blur-md border border-slate-200/90 rounded-2xl px-3 sm:px-3.5 py-2 sm:py-2.5 shadow-[0_12px_30px_rgba(0,0,0,0.06)] flex items-center gap-2 sm:gap-2.5 max-w-[190px] sm:max-w-none"
-          >
-            <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold shrink-0">
-              <TrendingUp className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-            </div>
-            <div className="text-left">
-              <div className="text-xs font-extrabold text-slate-900 leading-tight">+38.4% ROAS</div>
-              <div className="text-[10px] text-slate-500 font-medium">Auto-Optimized</div>
-            </div>
-          </motion.div>
-
-          {/* Orbiting Telemetry Chip 2 - Bottom Left */}
-          <motion.div
-            initial={{ scale: 0, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
-            transition={{ duration: 0.6, delay: 0.45, ease: "backOut" }}
-            className="absolute -bottom-2 left-0 sm:bottom-4 sm:-left-10 z-20 bg-white/95 backdrop-blur-md border border-slate-200/90 rounded-2xl px-3 sm:px-3.5 py-2 sm:py-2.5 shadow-[0_12px_30px_rgba(0,0,0,0.06)] flex items-center gap-2 sm:gap-2.5 max-w-[190px] sm:max-w-none"
-          >
-            <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-orange-50 text-[#ff4a22] flex items-center justify-center font-bold shrink-0">
-              <ShieldCheck className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-            </div>
-            <div className="text-left">
-              <div className="text-xs font-extrabold text-slate-900 leading-tight">Fatigue Guard</div>
-              <div className="text-[10px] text-slate-500 font-medium">24/7 Live Monitoring</div>
-            </div>
-          </motion.div>
+        {/* ================= FULL-SIZE 3D INTERACTIVE DOTTED AI AGENT ================= */}
+        <div className="relative mb-6 sm:mb-8 flex items-center justify-center w-full">
+          <div className="hero-sphere relative z-10 w-full h-[400px] sm:h-[520px] md:h-[620px] lg:h-[680px]">
+            <InteractiveParticleSphere imageSrc={agentImg} />
+          </div>
         </div>
 
         {/* Headline */}
-        <motion.h1
-          initial={{ opacity: 0, y: 15 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, delay: 0.2 }}
-          className="text-3xl sm:text-5xl md:text-6xl font-extrabold tracking-tight text-[#111113] max-w-3xl leading-[1.12] mb-3 sm:mb-4"
-        >
+        <h1 className="hero-heading text-3xl sm:text-5xl md:text-6xl font-extrabold tracking-tight text-[#111113] max-w-3xl leading-[1.12] mb-3 sm:mb-4">
           Autonomous AI Agent is{" "}
-          <span className="bg-gradient-to-r from-[#ff4a22] to-amber-500 bg-clip-text text-transparent">
-            Coming Soon
-          </span>
-        </motion.h1>
+          <span className="text-[#ff4a22]">Coming Soon</span>
+        </h1>
 
         {/* Short Focused Subtitle */}
-        <motion.p
-          initial={{ opacity: 0, y: 15 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, delay: 0.3 }}
-          className="text-sm sm:text-base md:text-lg text-slate-600 max-w-xl leading-relaxed font-normal mb-8 sm:mb-10"
-        >
+        <p className="hero-desc text-sm sm:text-base md:text-lg text-slate-600 max-w-xl leading-relaxed font-normal mb-8 sm:mb-10">
           Our 24/7 intelligent ad strategist is undergoing final training to execute real-time cross-channel bidding, budget reallocation, and creative fatigue prevention.
-        </motion.p>
+        </p>
 
         {/* Early Access / Notify Form */}
-        <motion.div
-          initial={{ opacity: 0, y: 15 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, delay: 0.4 }}
-          className="w-full max-w-md mb-10 sm:mb-12"
-        >
+        <div className="hero-notify w-full max-w-md mb-10 sm:mb-12">
           <AnimatePresence mode="wait">
             {!submitted ? (
               <form
@@ -234,15 +151,10 @@ export default function AgentPage({ user }) {
               </motion.div>
             )}
           </AnimatePresence>
-        </motion.div>
+        </div>
 
         {/* Supported Platforms at Launch */}
-        <motion.div
-          initial={{ opacity: 0, y: 15 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, delay: 0.5 }}
-          className="flex flex-col items-center gap-3 pt-2"
-        >
+        <div className="hero-platforms flex flex-col items-center gap-3 pt-2">
           <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
             Supported Ad Platforms At Launch
           </span>
@@ -265,7 +177,7 @@ export default function AgentPage({ user }) {
               </div>
             ))}
           </div>
-        </motion.div>
+        </div>
       </main>
 
       {/* ================= CLEAN WHITE FOOTER ================= */}

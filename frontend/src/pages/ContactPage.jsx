@@ -82,21 +82,11 @@ export default function ContactPage({ user }) {
   ];
 
   return (
-    <div className="min-h-screen w-full bg-[#fbfbfd] text-[#111113] font-['Plus_Jakarta_Sans',sans-serif] selection:bg-[#ff4a22] selection:text-white relative overflow-x-hidden flex flex-col justify-between">
+    <div className="min-h-screen w-full bg-[#fbfbfd] text-[#111113] font-['Nunito_Sans',sans-serif] selection:bg-[#ff4a22] selection:text-white relative overflow-x-hidden flex flex-col justify-between">
       {/* Ambient Lighting Accents */}
       <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[450px] bg-gradient-to-b from-orange-100/50 via-purple-100/30 to-transparent blur-[120px] pointer-events-none" />
       <div className="absolute top-1/3 -left-32 w-[450px] h-[450px] bg-blue-100/40 rounded-full blur-[110px] pointer-events-none" />
       <div className="absolute bottom-20 -right-24 w-[500px] h-[500px] bg-amber-100/35 rounded-full blur-[130px] pointer-events-none" />
-
-      {/* Subtle Micro-Grid */}
-      <div
-        className="absolute inset-0 pointer-events-none opacity-[0.02]"
-        style={{
-          backgroundImage:
-            "linear-gradient(#000 1px, transparent 1px), linear-gradient(90deg, #000 1px, transparent 1px)",
-          backgroundSize: "44px 44px",
-        }}
-      />
 
       {/* ================= HEADER ================= */}
       <header className="relative z-30 max-w-7xl mx-auto w-full px-6 sm:px-10 py-6 sm:py-8 flex items-center justify-between">
@@ -149,7 +139,7 @@ export default function ContactPage({ user }) {
           className="text-3xl sm:text-5xl md:text-6xl font-extrabold tracking-tight text-[#111113] leading-[1.12] mb-4"
         >
           Let's Scale Your Advertising{" "}
-          <span className="bg-gradient-to-r from-[#ff4a22] to-amber-500 bg-clip-text text-transparent">
+          <span className="inline-block bg-[#e03e1a] text-white px-4 sm:px-5 py-1 sm:py-1.5 rounded-2xl mt-2 shadow-sm">
             with Autonomous AI
           </span>
         </motion.h1>

@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo } from "react";
 import PlatformLogo from "../common/PlatformLogo";
+import ModernSelect from "../common/ModernSelect";
 import { api } from "../../services/api";
 import {
   Search,
@@ -105,7 +106,7 @@ export default function CampaignsSection({ dateRange = "LAST_30_DAYS", searchQue
   };
 
   return (
-    <div className="space-y-6 font-['Plus_Jakarta_Sans',sans-serif] animate-fadeIn select-none">
+    <div className="space-y-6 font-['Nunito_Sans',sans-serif] animate-fadeIn select-none">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
@@ -169,18 +170,21 @@ export default function CampaignsSection({ dateRange = "LAST_30_DAYS", searchQue
             />
           </div>
 
-          <select
+          <ModernSelect
             value={statusFilter}
-            onChange={(e) => {
-              setStatusFilter(e.target.value);
+            onChange={(val) => {
+              setStatusFilter(val);
               setCurrentPage(1);
             }}
-            className="w-full sm:w-auto px-3 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-700 focus:outline-none focus:bg-white focus:border-blue-500 cursor-pointer"
-          >
-            <option value="all">All Statuses</option>
-            <option value="active">Active Only</option>
-            <option value="paused">Paused Only</option>
-          </select>
+            options={[
+              { value: "all", label: "All Statuses" },
+              { value: "active", label: "Active Only" },
+              { value: "paused", label: "Paused Only" },
+            ]}
+            align="right"
+            className="w-full sm:w-40"
+            buttonClassName="py-1.5"
+          />
         </div>
       </div>
 

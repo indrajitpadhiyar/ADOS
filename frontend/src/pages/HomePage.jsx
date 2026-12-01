@@ -46,7 +46,7 @@ export default function HomePage({ user }) {
   }, []);
 
   return (
-    <div className="relative w-full min-h-screen bg-[#fafbfc] text-[#121214] font-['Plus_Jakarta_Sans',sans-serif] selection:bg-slate-900 selection:text-white overflow-hidden">
+    <div className="relative w-full min-h-screen bg-[#fafbfc] text-[#121214] font-['Nunito_Sans',sans-serif] selection:bg-slate-900 selection:text-white overflow-hidden">
       {/* Page 1: Hero Section */}
       <HeroSection onOpenContact={handleOpenContact} />
 

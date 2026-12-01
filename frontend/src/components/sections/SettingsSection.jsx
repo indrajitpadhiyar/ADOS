@@ -1,9 +1,9 @@
 import React, { useState, useEffect } from "react";
 import PlatformLogo from "../common/PlatformLogo";
+import ModernSelect from "../common/ModernSelect";
 import { api } from "../../services/api";
 import {
   User,
-  ShieldCheck,
   CheckCircle2,
   Lock,
   RefreshCw,
@@ -11,7 +11,6 @@ import {
   ExternalLink,
   Bell,
   Mail,
-  Key,
   Building2,
   Phone,
   Globe,
@@ -20,7 +19,6 @@ import {
   Save,
   RotateCcw,
   Check,
-  Copy,
   Sparkles,
   Sliders,
   Briefcase,
@@ -61,15 +59,13 @@ const CURRENCY_OPTIONS = [
 ];
 
 export default function SettingsSection({ user, onUpdateUser }) {
-  const [activeTab, setActiveTab] = useState("profile"); // 'profile' | 'connections' | 'workspace' | 'security'
+  const [activeTab, setActiveTab] = useState("profile"); // 'profile' | 'connections' | 'workspace'
   const [googleStatus, setGoogleStatus] = useState(null);
   const [metaStatus, setMetaStatus] = useState(null);
   const [toastMsg, setToastMsg] = useState("");
   const [toastType, setToastType] = useState("success");
   const [savingProfile, setSavingProfile] = useState(false);
   const [savingPrefs, setSavingPrefs] = useState(false);
-  const [regeneratingKey, setRegeneratingKey] = useState(false);
-  const [copiedKey, setCopiedKey] = useState(false);
 
   // Stored / Current user fallback
   const currentUser = user || (() => {
@@ -103,7 +99,6 @@ export default function SettingsSection({ user, onUpdateUser }) {
     autoPauseFatigue: true,
     emailAlerts: true,
     slackAlerts: true,
-    apiKey: "ados_live_sec_****************************",
   });
 
   const showToast = (msg, type = "success") => {
@@ -161,7 +156,6 @@ export default function SettingsSection({ user, onUpdateUser }) {
           autoPauseFatigue: res.data.autoPauseFatigue ?? prev.autoPauseFatigue,
           emailAlerts: res.data.emailAlerts ?? prev.emailAlerts,
           slackAlerts: res.data.slackAlerts ?? prev.slackAlerts,
-          apiKey: res.data.apiKey || prev.apiKey,
         }));
       }
     } catch {
@@ -266,32 +260,6 @@ export default function SettingsSection({ user, onUpdateUser }) {
     }
   };
 
-  // Regenerate API Key
-  const handleRegenerateKey = async () => {
-    if (!window.confirm("Are you sure you want to regenerate your live API key? Any active webhook integrations using the old key will stop working.")) {
-      return;
-    }
-    setRegeneratingKey(true);
-    try {
-      const res = await api.regenerateApiKey();
-      if (res?.data?.apiKey) {
-        setPrefsForm((prev) => ({ ...prev, apiKey: res.data.apiKey }));
-        showToast("New API key generated securely.");
-      }
-    } catch (err) {
-      showToast(err.message || "Failed to regenerate API key.", "error");
-    } finally {
-      setRegeneratingKey(false);
-    }
-  };
-
-  const handleCopyKey = () => {
-    navigator.clipboard.writeText(prefsForm.apiKey);
-    setCopiedKey(true);
-    showToast("API key copied to clipboard.");
-    setTimeout(() => setCopiedKey(false), 2000);
-  };
-
   const userInitials = (profileForm.name || "JD")
     .split(" ")
     .map((n) => n[0])
@@ -300,7 +268,7 @@ export default function SettingsSection({ user, onUpdateUser }) {
     .toUpperCase();
 
   return (
-    <div className="space-y-6 font-['Plus_Jakarta_Sans',sans-serif] animate-fadeIn select-none">
+    <div className="space-y-6 font-['Nunito_Sans',sans-serif] animate-fadeIn select-none">
       {/* Toast Notification */}
       {toastMsg && (
         <div
@@ -324,7 +292,7 @@ export default function SettingsSection({ user, onUpdateUser }) {
             Settings & Preferences
           </h1>
           <p className="text-xs sm:text-sm text-slate-500 mt-1">
-            Manage your personal profile, ad account OAuth tokens, workspace preferences, and API security.
+            Manage your personal profile, ad account OAuth tokens, and workspace preferences.
           </p>
         </div>
 
@@ -355,7 +323,6 @@ export default function SettingsSection({ user, onUpdateUser }) {
           { id: "profile", label: "Manage Profile", icon: User },
           { id: "connections", label: "Connected Ad Accounts", icon: RefreshCw },
           { id: "workspace", label: "Workspace & Automation", icon: Sliders },
-          { id: "security", label: "Security & API Keys", icon: ShieldCheck },
         ].map((tab) => {
           const Icon = tab.icon;
           const isActive = activeTab === tab.id;
@@ -547,17 +514,11 @@ export default function SettingsSection({ user, onUpdateUser }) {
                       <Globe className="w-3.5 h-3.5 text-slate-400" />
                       <span>Ad Account Default Timezone</span>
                     </label>
-                    <select
+                    <ModernSelect
                       value={profileForm.timezone}
-                      onChange={(e) => setProfileForm({ ...profileForm, timezone: e.target.value })}
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#2563eb]/20 focus:border-[#2563eb] transition-all cursor-pointer"
-                    >
-                      {TIMEZONE_OPTIONS.map((tz) => (
-                        <option key={tz.value} value={tz.value}>
-                          {tz.label}
-                        </option>
-                      ))}
-                    </select>
+                      onChange={(val) => setProfileForm({ ...profileForm, timezone: val })}
+                      options={TIMEZONE_OPTIONS}
+                    />
                   </div>
 
                   {/* Currency */}
@@ -566,17 +527,11 @@ export default function SettingsSection({ user, onUpdateUser }) {
                       <Coins className="w-3.5 h-3.5 text-slate-400" />
                       <span>Reporting Currency</span>
                     </label>
-                    <select
+                    <ModernSelect
                       value={profileForm.currency}
-                      onChange={(e) => setProfileForm({ ...profileForm, currency: e.target.value })}
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#2563eb]/20 focus:border-[#2563eb] transition-all cursor-pointer"
-                    >
-                      {CURRENCY_OPTIONS.map((c) => (
-                        <option key={c.value} value={c.value}>
-                          {c.label}
-                        </option>
-                      ))}
-                    </select>
+                      onChange={(val) => setProfileForm({ ...profileForm, currency: val })}
+                      options={CURRENCY_OPTIONS}
+                    />
                   </div>
                 </div>
               </div>
@@ -643,7 +598,7 @@ export default function SettingsSection({ user, onUpdateUser }) {
               <div className="flex items-center gap-3">
                 <PlatformLogo platform="google" size="sm" />
                 <div>
-                  <h4 className="text-xs font-bold text-slate-900">Google Ads API v18</h4>
+                  <h4 className="text-xs font-bold text-slate-900">Google Ads API v26</h4>
                   <p className="text-[11px] text-slate-500">
                     {googleStatus?.isConnected
                       ? `${googleStatus.selectedCustomerName || "Connected"} (${googleStatus.selectedCustomerId || "—"})`
@@ -716,16 +671,16 @@ export default function SettingsSection({ user, onUpdateUser }) {
                 <label className="block text-xs font-bold text-slate-700 mb-1.5">
                   Multi-Touch Attribution Model
                 </label>
-                <select
+                <ModernSelect
                   value={prefsForm.attributionModel}
-                  onChange={(e) => setPrefsForm({ ...prefsForm, attributionModel: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#2563eb]/20 focus:border-[#2563eb] transition-all cursor-pointer"
-                >
-                  <option value="data_driven">Data-Driven Algorithmic (Recommended)</option>
-                  <option value="last_click">Last-Touch Attribution</option>
-                  <option value="first_click">First-Touch Discovery</option>
-                  <option value="linear">Linear Equal Weight</option>
-                </select>
+                  onChange={(val) => setPrefsForm({ ...prefsForm, attributionModel: val })}
+                  options={[
+                    { value: "data_driven", label: "Data-Driven Algorithmic (Recommended)" },
+                    { value: "last_click", label: "Last-Touch Attribution" },
+                    { value: "first_click", label: "First-Touch Discovery" },
+                    { value: "linear", label: "Linear Equal Weight" },
+                  ]}
+                />
               </div>
 
               {/* Refresh Rate */}
@@ -733,15 +688,15 @@ export default function SettingsSection({ user, onUpdateUser }) {
                 <label className="block text-xs font-bold text-slate-700 mb-1.5">
                   Bid Optimization Polling Frequency
                 </label>
-                <select
+                <ModernSelect
                   value={prefsForm.refreshRate}
-                  onChange={(e) => setPrefsForm({ ...prefsForm, refreshRate: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#2563eb]/20 focus:border-[#2563eb] transition-all cursor-pointer"
-                >
-                  <option value="14ms">14ms Ultra Low-Latency</option>
-                  <option value="30s">30 Seconds Standard</option>
-                  <option value="1m">1 Minute Eco-Pacing</option>
-                </select>
+                  onChange={(val) => setPrefsForm({ ...prefsForm, refreshRate: val })}
+                  options={[
+                    { value: "14ms", label: "14ms Ultra Low-Latency" },
+                    { value: "30s", label: "30 Seconds Standard" },
+                    { value: "1m", label: "1 Minute Eco-Pacing" },
+                  ]}
+                />
               </div>
             </div>
 
@@ -814,62 +769,6 @@ export default function SettingsSection({ user, onUpdateUser }) {
               </button>
             </div>
           </form>
-        </div>
-      )}
-
-      {/* ========================================================================= */}
-      {/* TAB 4: SECURITY & API KEYS                                                */}
-      {/* ========================================================================= */}
-      {activeTab === "security" && (
-        <div className="bg-white rounded-2xl border border-slate-200/80 p-6 sm:p-7 shadow-2xs max-w-3xl space-y-6">
-          <div>
-            <h3 className="text-sm font-bold text-[#0f172a]">Security & Live API Credentials</h3>
-            <p className="text-xs text-slate-500 mt-0.5">
-              Access your programmatic ADOS secret keys and view hardware-grade encryption status.
-            </p>
-          </div>
-
-          <div className="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs flex items-center gap-3 font-semibold">
-            <ShieldCheck className="w-5 h-5 text-emerald-600 shrink-0" />
-            <span>256-bit AES-GCM Encrypted Token Isolation Active across all connected networks.</span>
-          </div>
-
-          {/* Live API Key */}
-          <div className="space-y-2">
-            <label className="block text-xs font-bold text-slate-700 flex items-center gap-1.5">
-              <Key className="w-3.5 h-3.5 text-slate-400" />
-              <span>Live Workspace API Secret Key</span>
-            </label>
-            <div className="flex items-center gap-2">
-              <input
-                type="text"
-                value={prefsForm.apiKey}
-                readOnly
-                className="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-mono font-bold text-slate-800 select-all"
-              />
-              <button
-                type="button"
-                onClick={handleCopyKey}
-                className="px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors"
-                title="Copy API key"
-              >
-                {copiedKey ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
-                <span>{copiedKey ? "Copied" : "Copy"}</span>
-              </button>
-              <button
-                type="button"
-                disabled={regeneratingKey}
-                onClick={handleRegenerateKey}
-                className="px-3.5 py-2.5 rounded-xl border border-rose-200 text-rose-600 hover:bg-rose-50 text-xs font-semibold flex items-center gap-1.5 cursor-pointer transition-colors disabled:opacity-50"
-              >
-                <RefreshCw className={`w-3.5 h-3.5 ${regeneratingKey ? "animate-spin" : ""}`} />
-                <span>Rotate Key</span>
-              </button>
-            </div>
-            <p className="text-[11px] text-slate-400">
-              Never share your secret key publicly. Use it for backend server-to-server webhook verification.
-            </p>
-          </div>
         </div>
       )}
     </div>

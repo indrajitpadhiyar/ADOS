@@ -107,7 +107,7 @@ export default function Footer({ onOpenContact }) {
   return (
     <footer
       ref={footerRef}
-      className="relative w-full bg-[#111113] text-white pt-20 sm:pt-28 lg:pt-32 pb-12 sm:pb-16 overflow-hidden font-['Plus_Jakarta_Sans',sans-serif] selection:bg-[#ff4a22] selection:text-white"
+      className="relative w-full bg-[#111113] text-white pt-20 sm:pt-28 lg:pt-32 pb-12 sm:pb-16 overflow-hidden font-['Nunito_Sans',sans-serif] selection:bg-[#ff4a22] selection:text-white"
     >
       <div className="max-w-[1480px] mx-auto px-6 sm:px-10 lg:px-14">
         {/* ================= ROW 1: TOP NAV LINKS & GIANT EMAIL ================= */}

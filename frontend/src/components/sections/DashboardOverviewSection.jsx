@@ -196,7 +196,7 @@ export default function DashboardOverviewSection({ user, dateRange = "LAST_30_DA
   const mOffset = circumference * (1 - mPercent / 100);
 
   return (
-    <div className="space-y-6 font-['Plus_Jakarta_Sans',sans-serif] select-none animate-fadeIn">
+    <div className="space-y-6 font-['Nunito_Sans',sans-serif] select-none animate-fadeIn">
       {/* 1. PAGE HEADER */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>

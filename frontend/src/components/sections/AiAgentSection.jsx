@@ -95,21 +95,11 @@ export default function AiAgentSection({ onOpenContact, onOpenAuth }) {
     <section
       id="ai-agent"
       ref={containerRef}
-      className="relative w-full py-28 sm:py-36 md:py-40 bg-white text-slate-900 overflow-hidden border-t border-slate-200/80 font-['Plus_Jakarta_Sans',sans-serif]"
+      className="relative w-full py-28 sm:py-36 md:py-40 bg-white text-slate-900 overflow-hidden border-t border-slate-200/80 font-['Nunito_Sans',sans-serif]"
     >
       {/* Background Subtle Gradient Blobs matching Agent colors */}
       <div className="absolute top-1/3 right-1/4 -translate-y-1/2 w-[550px] h-[550px] bg-gradient-to-tr from-cyan-100/50 via-purple-100/40 to-orange-100/40 rounded-full blur-[110px] pointer-events-none" />
       <div className="absolute bottom-10 left-10 w-[420px] h-[420px] bg-gradient-to-tr from-blue-100/40 to-amber-100/30 rounded-full blur-[100px] pointer-events-none" />
-
-      {/* Subtle Grid Texture */}
-      <div
-        className="absolute inset-0 pointer-events-none opacity-[0.03]"
-        style={{
-          backgroundImage:
-            "linear-gradient(#000 1px, transparent 1px), linear-gradient(90deg, #000 1px, transparent 1px)",
-          backgroundSize: "44px 44px",
-        }}
-      />
 
       <div className="max-w-[1480px] mx-auto px-6 sm:px-10 lg:px-14 relative z-10">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 xl:gap-16 items-center">

@@ -88,7 +88,7 @@ export default function DashboardSidebar({
   };
 
   const sidebarContent = (
-    <div className="flex flex-col h-full bg-white border-r border-slate-200/80 font-['Plus_Jakarta_Sans',sans-serif] select-none justify-between">
+    <div className="flex flex-col h-full bg-white border-r border-slate-200/80 font-['Nunito_Sans',sans-serif] select-none justify-between">
       <div>
         {/* BRAND HEADER */}
         <div className="p-5 sm:p-6 pb-5 flex items-center justify-between">

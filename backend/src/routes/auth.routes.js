@@ -21,6 +21,7 @@ import {
 import jwt from "jsonwebtoken";
 import { GoogleAdsController } from "../controllers/googleAds.controller.js";
 import { ApiResponse } from "../utils/ApiResponse.js";
+import { env } from "../config/env.js";
 
 const router = Router();
 

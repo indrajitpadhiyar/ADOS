@@ -44,7 +44,7 @@ function PublicLayout({ user }) {
 
 function PageLoader() {
   return (
-    <div className="min-h-screen w-full flex items-center justify-center bg-white font-['Plus_Jakarta_Sans',sans-serif]">
+    <div className="min-h-screen w-full flex items-center justify-center bg-white font-['Nunito_Sans',sans-serif]">
       <div className="flex flex-col items-center gap-3">
         <div className="w-8 h-8 border-2 border-slate-200 border-t-[#2563eb] rounded-full animate-spin" />
         <span className="text-xs font-semibold text-slate-400 tracking-wide">Loading ADOS...</span>
@@ -103,6 +103,8 @@ export default function App() {
           <Route path="/platform" element={<Navigate to="/platforms" replace />} />
           <Route path="/results" element={<ResultsPage user={user} />} />
           <Route path="/result" element={<Navigate to="/results" replace />} />
+          <Route path="/agent" element={<AgentPage user={user} />} />
+          <Route path="/ai-agent" element={<Navigate to="/agent" replace />} />
           <Route path="/about" element={<AboutPage user={user} />} />
           <Route path="/about-us" element={<Navigate to="/about" replace />} />
           <Route path="/product" element={<Navigate to="/" replace />} />
@@ -215,10 +217,6 @@ export default function App() {
         <Route path="/terms-of-service" element={<Navigate to="/terms" replace />} />
         <Route path="/data-deletion" element={<DataDeletionPage user={user} />} />
         <Route path="/data-deletion-instructions" element={<Navigate to="/data-deletion" replace />} />
-
-        {/* AI Agent Coming Soon Page */}
-        <Route path="/agent" element={<AgentPage user={user} />} />
-        <Route path="/ai-agent" element={<Navigate to="/agent" replace />} />
 
         {/* Dedicated Contact Us Page */}
         <Route path="/contact" element={<ContactPage user={user} />} />

@@ -77,17 +77,9 @@ export default function DeviceShowcaseSection({ onOpenContact }) {
   };
 
   return (
-    <section className="relative w-full py-16 sm:py-24 lg:py-28 bg-[#fafbfc] overflow-hidden border-t border-slate-200/80 font-['Plus_Jakarta_Sans',sans-serif]">
-      {/* Background Lighting & Fine Grid */}
+    <section className="relative w-full py-16 sm:py-24 lg:py-28 bg-[#fafbfc] overflow-hidden border-t border-slate-200/80 font-['Nunito_Sans',sans-serif]">
+      {/* Background Lighting */}
       <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-7xl h-96 bg-gradient-to-b from-blue-50/60 via-indigo-50/30 to-transparent blur-3xl pointer-events-none" />
-      <div
-        className="absolute inset-0 pointer-events-none opacity-[0.03]"
-        style={{
-          backgroundImage:
-            "linear-gradient(#000 1px, transparent 1px), linear-gradient(90deg, #000 1px, transparent 1px)",
-          backgroundSize: "36px 36px",
-        }}
-      />
 
       <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 relative z-10 space-y-12 lg:space-y-16">
         {/* ================= SECTION HEADER ================= */}

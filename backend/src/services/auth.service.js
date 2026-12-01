@@ -632,25 +632,37 @@ export const AuthService = {
     let googleUser = null;
 
     if (rawCredential) {
+      const allowedAudiences = [env.GOOGLE_CLIENT_ID, env.GOOGLE_ADS_CLINT_ID].filter(Boolean);
       try {
         const client = new OAuth2Client(env.GOOGLE_CLIENT_ID || env.GOOGLE_ADS_CLINT_ID);
         const ticket = await client.verifyIdToken({
           idToken: rawCredential,
-          audience: [env.GOOGLE_CLIENT_ID, env.GOOGLE_ADS_CLINT_ID].filter(Boolean),
+          audience: allowedAudiences,
         });
         googleUser = ticket.getPayload();
       } catch (verifyError) {
-        console.warn("[Google Auth] verifyIdToken failed, trying tokeninfo fallback:", verifyError?.message);
+        console.warn("[Google Auth][ID_TOKEN_VERIFICATION] verifyIdToken failed, trying tokeninfo fallback:", {
+          stage: "ID_TOKEN_VERIFICATION",
+          message: verifyError?.message,
+        });
         // Fallback: verify directly via Google tokeninfo endpoint
-        const res = await fetch(`https://oauth2.googleapis.com/tokeninfo?id_token=${rawCredential}`);
+        const res = await fetch(`https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(rawCredential)}`);
         if (!res.ok) {
-          console.error("[Google Auth] Tokeninfo verification failed with HTTP status:", res.status);
-          throw ApiError.unauthorized("Failed to verify Google identity credential.");
+          const errBody = await res.json().catch(() => ({}));
+          console.error("[Google Auth][ID_TOKEN_VERIFICATION] Tokeninfo failed:", {
+            stage: "ID_TOKEN_VERIFICATION",
+            status: res.status,
+            error: errBody.error || null,
+            error_description: errBody.error_description || null,
+          });
+          throw ApiError.unauthorized(errBody.error_description || "Failed to verify Google identity credential.");
         }
         const tokenInfo = await res.json();
-        const allowedAudiences = [env.GOOGLE_CLIENT_ID, env.GOOGLE_ADS_CLINT_ID].filter(Boolean);
         if (allowedAudiences.length > 0 && !allowedAudiences.includes(tokenInfo.aud)) {
-          console.error("[Google Auth] Audience verification failed: token audience does not match configured Google Client ID.");
+          console.error("[Google Auth][ID_TOKEN_VERIFICATION] Audience mismatch:", {
+            stage: "ID_TOKEN_VERIFICATION",
+            receivedAud: tokenInfo.aud,
+          });
           throw ApiError.unauthorized("Google token audience mismatch.");
         }
         googleUser = tokenInfo;
@@ -658,68 +670,46 @@ export const AuthService = {
     } else if (code) {
       const clientId = env.GOOGLE_CLIENT_ID || env.GOOGLE_ADS_CLINT_ID;
       const clientSecret = env.GOOGLE_CLIENT_SECRET || env.GOOGLE_ADS_CLINT_SCRIPT;
+      const resolvedRedirectUri = redirectUri || env.GOOGLE_CALLBACK_URL;
 
-      const candidateUris = Array.from(
-        new Set(
-          [
-            redirectUri,
-            env.GOOGLE_CALLBACK_URL,
-            "https://adosbackend.onrender.com/auth",
-            "https://adosbackend.onrender.com/auth/google/callback",
-            "https://adosbackend.onrender.com/api/v1/auth/callback",
-            "https://ados.online/auth",
-            "https://www.ados.online/auth",
-            "https://adoshub.online/auth",
-            "http://localhost:5173/auth",
-            "http://localhost:5000/auth",
-            "http://localhost:5000/api/v1/auth/callback",
-            "postmessage",
-          ].filter(Boolean)
-        )
-      );
+      if (!clientId || !clientSecret) {
+        console.error("[Google Auth][CODE_EXCHANGE] Missing Google OAuth client credentials on server.");
+        throw ApiError.internal("Google OAuth client credentials are not configured on the server.");
+      }
 
-      let lastError = null;
+      if (!resolvedRedirectUri) {
+        console.error("[Google Auth][CODE_EXCHANGE] Missing redirectUri for authorization code exchange.");
+        throw ApiError.badRequest("Missing OAuth redirect URI for Google authorization code exchange.");
+      }
+
       let tokens = null;
-
-      for (const uri of candidateUris) {
-        try {
-          const client = new OAuth2Client(clientId, clientSecret, uri);
-          const res = await client.getToken(code);
-          if (res?.tokens) {
-            tokens = res.tokens;
-            console.log(`[Google Auth] Successfully exchanged code using redirectUri: "${uri}"`);
-            break;
-          }
-        } catch (err) {
-          lastError = err;
-          const errMsg = err?.message || "";
-          const errData = JSON.stringify(err?.response?.data || "");
-          if (
-            errMsg.includes("redirect_uri_mismatch") ||
-            errData.includes("redirect_uri_mismatch")
-          ) {
-            continue;
-          }
-          if (
-            errMsg.includes("invalid_grant") ||
-            errData.includes("invalid_grant")
-          ) {
-            break;
-          }
-        }
+      try {
+        const client = new OAuth2Client(clientId, clientSecret, resolvedRedirectUri);
+        const res = await client.getToken(code);
+        tokens = res?.tokens || null;
+      } catch (err) {
+        const oauthError = err?.response?.data || {};
+        console.error("[Google Auth][CODE_EXCHANGE] Single-use code exchange failed:", {
+          stage: "CODE_EXCHANGE",
+          redirectUri: resolvedRedirectUri,
+          status: err?.response?.status || null,
+          error: oauthError.error || err?.message || "unknown_error",
+          error_description: oauthError.error_description || null,
+        });
+        throw ApiError.unauthorized(
+          oauthError.error_description ||
+            oauthError.error ||
+            err?.message ||
+            "Failed to exchange Google authorization code."
+        );
       }
 
       if (!tokens) {
-        console.error(
-          "[Google Auth] Code exchange failed across all redirect URIs:",
-          lastError?.message,
-          lastError?.response?.data || ""
-        );
-        throw ApiError.unauthorized(
-          lastError?.response?.data?.error_description ||
-            lastError?.message ||
-            "Failed to exchange Google authorization code."
-        );
+        console.error("[Google Auth][CODE_EXCHANGE] Google returned empty token payload.", {
+          stage: "CODE_EXCHANGE",
+          redirectUri: resolvedRedirectUri,
+        });
+        throw ApiError.unauthorized("Google returned no tokens during authorization code exchange.");
       }
 
       try {
@@ -734,12 +724,25 @@ export const AuthService = {
           const res = await fetch("https://www.googleapis.com/oauth2/v3/userinfo", {
             headers: { Authorization: `Bearer ${tokens.access_token}` },
           });
-          if (res.ok) googleUser = await res.json();
+          if (res.ok) {
+            googleUser = await res.json();
+          } else {
+            const errBody = await res.json().catch(() => ({}));
+            console.error("[Google Auth][USERINFO_FETCH] Failed to fetch profile:", {
+              stage: "USERINFO_FETCH",
+              status: res.status,
+              error: errBody.error || null,
+            });
+          }
         }
       } catch (tokenVerifyErr) {
+        console.error("[Google Auth][TOKEN_IDENTITY_VERIFY] Failed to verify identity from exchanged tokens:", {
+          stage: "TOKEN_IDENTITY_VERIFY",
+          message: tokenVerifyErr?.message,
+        });
         if (tokens.id_token) {
           try {
-            const res = await fetch(`https://oauth2.googleapis.com/tokeninfo?id_token=${tokens.id_token}`);
+            const res = await fetch(`https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(tokens.id_token)}`);
             if (res.ok) {
               googleUser = await res.json();
             }
@@ -754,6 +757,12 @@ export const AuthService = {
         headers: { Authorization: `Bearer ${accessToken}` },
       });
       if (!res.ok) {
+        const errBody = await res.json().catch(() => ({}));
+        console.error("[Google Auth][USERINFO_FETCH] Access token userinfo failed:", {
+          stage: "USERINFO_FETCH",
+          status: res.status,
+          error: errBody.error || null,
+        });
         throw ApiError.unauthorized("Failed to fetch Google user profile with access token.");
       }
       googleUser = await res.json();

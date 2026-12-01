@@ -97,9 +97,9 @@ export const AuthController = {
    * POST /api/v1/auth/google
    */
   google: asyncHandler(async (req, res) => {
-    const { credential, token, code, accessToken, idToken } = req.body;
+    const { credential, token, code, accessToken, idToken, redirectUri } = req.body;
     const result = await AuthService.googleAuth(
-      { credential, token, code, accessToken, idToken },
+      { credential, token, code, accessToken, idToken, redirectUri },
       { req }
     );
 

@@ -8,7 +8,7 @@ import { CryptoUtil } from "../utils/crypto.util.js";
 import { ApiError } from "../utils/ApiError.js";
 import { SecurityLogger } from "../utils/securityLogger.util.js";
 
-const GOOGLE_ADS_API_VERSION = "v18";
+const GOOGLE_ADS_API_VERSION = "v26";
 const GOOGLE_ADS_BASE_URL = `https://googleads.googleapis.com/${GOOGLE_ADS_API_VERSION}`;
 const OAUTH_SCOPES = [
   "https://www.googleapis.com/auth/adwords",
@@ -89,6 +89,14 @@ export class GoogleAdsService {
       endDate: null,
     };
   }
+  /**
+   * Returns the configured Google Ads Developer Token
+   * @returns {string}
+   */
+  static getDeveloperToken() {
+    return env.GOOGLE_ADS_DEVELOPER_TOKEN;
+  }
+
   /**
    * Helper to resolve the correct redirect URI with production localhost guards
    */
@@ -377,22 +385,60 @@ export class GoogleAdsService {
 
   /**
    * Helper to parse detailed error messages and codes from Google Ads API responses
+   * and log diagnostic details without exposing sensitive credentials.
    * @param {Response} response
-   * @returns {Promise<{ message: string, authError: string, status: number }>}
+   * @param {{ endpoint?: string, method?: string }} [context]
+   * @returns {Promise<{ message: string, authError: string, status: number, requestId: string|null, errorCode: Object, responseBody: string }>}
    */
-  static async parseGoogleAdsError(response) {
-    const errorJson = await response.json().catch(() => ({}));
-    const errorDetails = errorJson.error?.details?.[0]?.errors?.[0];
-    const authError = errorDetails?.errorCode?.authorizationError || "";
+  static async parseGoogleAdsError(response, context = {}) {
+    const rawBody = await response.text().catch(() => "");
+    let errorJson = {};
+    if (rawBody) {
+      try {
+        errorJson = JSON.parse(rawBody);
+      } catch {
+        errorJson = {};
+      }
+    }
+
+    const topError = errorJson.error || {};
+    const firstDetail = Array.isArray(topError.details) ? topError.details[0] : null;
+    const errorDetails = Array.isArray(firstDetail?.errors) ? firstDetail.errors[0] : null;
+    const errorCodeObj = errorDetails?.errorCode || {};
+    const authError = errorCodeObj.authorizationError || "";
+    const requestId =
+      response.headers?.get?.("request-id") ||
+      response.headers?.get?.("x-request-id") ||
+      firstDetail?.requestId ||
+      null;
+
+    const bodySnippet = rawBody ? rawBody.slice(0, 2000) : "";
     const message =
       errorDetails?.message ||
-      errorJson.error?.message ||
+      topError.message ||
+      (bodySnippet && !bodySnippet.trim().startsWith("<") ? bodySnippet.slice(0, 300) : null) ||
       `HTTP ${response.status} from Google Ads API`;
+
+    console.error(
+      "[Google Ads API Error]",
+      JSON.stringify({
+        endpoint: context.endpoint || response.url || "unknown",
+        method: context.method || "UNKNOWN",
+        status: response.status,
+        requestId,
+        errorCode: errorCodeObj,
+        message,
+        responseBody: bodySnippet || null,
+      })
+    );
 
     return {
       status: response.status,
       message,
       authError,
+      requestId,
+      errorCode: errorCodeObj,
+      responseBody: bodySnippet,
     };
   }
 
@@ -431,7 +477,8 @@ export class GoogleAdsService {
       throw ApiError.notFound("No connected Google Ads integration found. Please connect first.");
     }
 
-    if (!env.GOOGLE_ADS_DEVELOPER_TOKEN) {
+    const devToken = this.getDeveloperToken();
+    if (!devToken) {
       // If accounts were already linked (e.g. by customer ID / test account), return them gracefully
       if (Array.isArray(account.accessibleCustomers) && account.accessibleCustomers.length > 0) {
         return account.accessibleCustomers;
@@ -445,14 +492,15 @@ export class GoogleAdsService {
 
     const headers = {
       Authorization: `Bearer ${accessToken}`,
-      "developer-token": env.GOOGLE_ADS_DEVELOPER_TOKEN,
+      "developer-token": devToken,
       "Content-Type": "application/json",
     };
 
     // Call official CustomerService:listAccessibleCustomers endpoint
+    const listEndpoint = `${GOOGLE_ADS_BASE_URL}/customers:listAccessibleCustomers`;
     let listResponse;
     try {
-      listResponse = await fetch(`${GOOGLE_ADS_BASE_URL}/customers:listAccessibleCustomers`, {
+      listResponse = await fetch(listEndpoint, {
         method: "GET",
         headers,
       });
@@ -461,7 +509,10 @@ export class GoogleAdsService {
     }
 
     if (!listResponse.ok) {
-      const err = await this.parseGoogleAdsError(listResponse);
+      const err = await this.parseGoogleAdsError(listResponse, {
+        endpoint: listEndpoint,
+        method: "GET",
+      });
 
       if (this.isTestAccountRestrictedError(listResponse.status, err)) {
         throw ApiError.forbidden(
@@ -483,7 +534,7 @@ export class GoogleAdsService {
     const discovered = [];
 
     for (const resourceName of resourceNames) {
-      const rawId = resourceName.replace("customers/", "").trim();
+      const rawId = this.cleanCustomerId(resourceName.replace("customers/", "").trim());
       if (!rawId) continue;
 
       let customerMeta = {
@@ -498,14 +549,12 @@ export class GoogleAdsService {
         restrictionReason: null,
       };
 
-      // Attempt to query customer details via GoogleAdsService:search
+      // Attempt to query customer details via GoogleAdsService:search (omit login-customer-id for directly accessible customer)
+      const customerSearchEndpoint = `${GOOGLE_ADS_BASE_URL}/customers/${rawId}/googleAds:search`;
       try {
-        const queryRes = await fetch(`${GOOGLE_ADS_BASE_URL}/customers/${rawId}/googleAds:search`, {
+        const queryRes = await fetch(customerSearchEndpoint, {
           method: "POST",
-          headers: {
-            ...headers,
-            "login-customer-id": rawId,
-          },
+          headers,
           body: JSON.stringify({
             query: `
               SELECT 
@@ -543,7 +592,7 @@ export class GoogleAdsService {
             // If this is a Manager Account (e.g. Test MCC), discover child client accounts!
             if (row.manager) {
               try {
-                const clientRes = await fetch(`${GOOGLE_ADS_BASE_URL}/customers/${rawId}/googleAds:search`, {
+                const clientRes = await fetch(customerSearchEndpoint, {
                   method: "POST",
                   headers: {
                     ...headers,
@@ -571,11 +620,12 @@ export class GoogleAdsService {
                   const clientRows = clientData.results || [];
                   for (const cRow of clientRows) {
                     const client = cRow.customerClient;
-                    if (client && client.id && client.id.toString() !== rawId) {
+                    const childId = this.cleanCustomerId(client?.id);
+                    if (client && childId && childId !== rawId) {
                       const childIsTest = Boolean(client.testAccount);
                       discovered.push({
-                        id: client.id.toString(),
-                        descriptiveName: client.descriptiveName || `Test Account (${this.formatCustomerId(client.id)})`,
+                        id: childId,
+                        descriptiveName: client.descriptiveName || `Test Account (${this.formatCustomerId(childId)})`,
                         currencyCode: client.currencyCode || "USD",
                         timeZone: client.timeZone || "UTC",
                         manager: Boolean(client.manager),
@@ -588,6 +638,11 @@ export class GoogleAdsService {
                       });
                     }
                   }
+                } else {
+                  await this.parseGoogleAdsError(clientRes, {
+                    endpoint: customerSearchEndpoint,
+                    method: "POST",
+                  });
                 }
               } catch (clientErr) {
                 // Non-blocking child account discovery
@@ -595,8 +650,11 @@ export class GoogleAdsService {
             }
           }
         } else {
-          // If query failed, check if it's because this account is production-restricted under Test Access
-          const err = await this.parseGoogleAdsError(queryRes);
+          // If query failed, log detailed response and check if account is production-restricted under Test Access
+          const err = await this.parseGoogleAdsError(queryRes, {
+            endpoint: customerSearchEndpoint,
+            method: "POST",
+          });
           if (this.isTestAccountRestrictedError(queryRes.status, err)) {
             customerMeta.isProductionRestricted = true;
             customerMeta.testAccount = false;
@@ -650,17 +708,19 @@ export class GoogleAdsService {
     const cleanManagerId = managerId ? this.cleanCustomerId(managerId) : null;
     let testMeta = null;
 
-    if (env.GOOGLE_ADS_DEVELOPER_TOKEN && account.encryptedAccessToken) {
+    const devToken = this.getDeveloperToken();
+    if (devToken && account.encryptedAccessToken) {
       try {
         const accessToken = await this.getValidAccessToken(account);
         const headers = {
           Authorization: `Bearer ${accessToken}`,
-          "developer-token": env.GOOGLE_ADS_DEVELOPER_TOKEN,
+          "developer-token": devToken,
           "Content-Type": "application/json",
-          ...(cleanManagerId ? { "login-customer-id": cleanManagerId } : { "login-customer-id": cleanId }),
+          ...(cleanManagerId && cleanManagerId !== cleanId ? { "login-customer-id": cleanManagerId } : {}),
         };
 
-        const queryRes = await fetch(`${GOOGLE_ADS_BASE_URL}/customers/${cleanId}/googleAds:search`, {
+        const linkEndpoint = `${GOOGLE_ADS_BASE_URL}/customers/${cleanId}/googleAds:search`;
+        const queryRes = await fetch(linkEndpoint, {
           method: "POST",
           headers,
           body: JSON.stringify({
@@ -697,6 +757,11 @@ export class GoogleAdsService {
                 : null,
             };
           }
+        } else {
+          await this.parseGoogleAdsError(queryRes, {
+            endpoint: linkEndpoint,
+            method: "POST",
+          });
         }
       } catch (err) {
         console.warn("[Google Ads link] Live check skipped/failed:", err.message);
@@ -817,7 +882,9 @@ export class GoogleAdsService {
     account.isManagerAccount = isManager;
     account.isTestAccount = isTest;
     account.isProductionRestricted = isRestricted;
-    account.loginCustomerId = matched?.managerId || targetManagerId || (isManager ? primaryId : null);
+    const cleanTargetManagerId = targetManagerId ? this.cleanCustomerId(targetManagerId) : null;
+    const matchedManagerId = matched?.managerId ? this.cleanCustomerId(matched.managerId) : null;
+    account.loginCustomerId = matchedManagerId || cleanTargetManagerId || (isManager ? primaryId : null);
     await account.save();
 
     // Sync all selected accounts into ADOS ConnectedAccount model for multi-account consistency
@@ -862,7 +929,8 @@ export class GoogleAdsService {
       throw ApiError.badRequest("No Google Ads customer account selected. Please select an active account first.");
     }
 
-    if (!env.GOOGLE_ADS_DEVELOPER_TOKEN) {
+    const devToken = this.getDeveloperToken();
+    if (!devToken) {
       throw ApiError.badRequest(
         "Google Ads Developer Token is not configured on the server. Please set GOOGLE_ADS_DEVELOPER_TOKEN in your backend environment variables to query campaigns."
       );
@@ -875,28 +943,32 @@ export class GoogleAdsService {
     }
 
     const dateInfo = this.buildDateClause(dateRange, startDate, endDate);
-    const customerId = account.selectedCustomerId;
+    const customerId = this.cleanCustomerId(account.selectedCustomerId);
+    if (!customerId) {
+      throw ApiError.badRequest("Invalid Google Ads Customer ID selected. Please re-select your account.");
+    }
+    const cleanLoginCustomerId = this.cleanCustomerId(account.loginCustomerId);
     const accessToken = await this.getValidAccessToken(account);
 
     const headers = {
       Authorization: `Bearer ${accessToken}`,
-      "developer-token": env.GOOGLE_ADS_DEVELOPER_TOKEN,
+      "developer-token": devToken,
       "Content-Type": "application/json",
     };
 
-    if (account.loginCustomerId) {
-      headers["login-customer-id"] = account.loginCustomerId;
+    if (cleanLoginCustomerId && cleanLoginCustomerId !== customerId) {
+      headers["login-customer-id"] = cleanLoginCustomerId;
     }
 
-    // 1. Google Ads Query Language (GAQL) query for Campaign performance reporting
+    // 1. Google Ads Query Language (GAQL) query for Campaign performance reporting (v26 compatible)
     const gaqlQuery = `
       SELECT 
         campaign.id, 
         campaign.name, 
         campaign.status, 
         campaign.advertising_channel_type, 
-        campaign.start_date, 
-        campaign.end_date, 
+        campaign.start_date_time, 
+        campaign.end_date_time, 
         metrics.impressions, 
         metrics.clicks, 
         metrics.cost_micros, 
@@ -924,17 +996,18 @@ export class GoogleAdsService {
       ORDER BY segments.date ASC
     `;
 
+    const searchEndpoint = `${GOOGLE_ADS_BASE_URL}/customers/${customerId}/googleAds:search`;
     let searchResponse;
     let dailySearchResponse;
 
     try {
       [searchResponse, dailySearchResponse] = await Promise.all([
-        fetch(`${GOOGLE_ADS_BASE_URL}/customers/${customerId}/googleAds:search`, {
+        fetch(searchEndpoint, {
           method: "POST",
           headers,
           body: JSON.stringify({ query: gaqlQuery }),
         }),
-        fetch(`${GOOGLE_ADS_BASE_URL}/customers/${customerId}/googleAds:search`, {
+        fetch(searchEndpoint, {
           method: "POST",
           headers,
           body: JSON.stringify({ query: dailyGaqlQuery }),
@@ -945,7 +1018,10 @@ export class GoogleAdsService {
     }
 
     if (!searchResponse.ok) {
-      const err = await this.parseGoogleAdsError(searchResponse);
+      const err = await this.parseGoogleAdsError(searchResponse, {
+        endpoint: searchEndpoint,
+        method: "POST",
+      });
 
       if (this.isTestAccountRestrictedError(searchResponse.status, err)) {
         await GoogleAdsAccount.updateOne(
@@ -971,7 +1047,12 @@ export class GoogleAdsService {
 
     // Parse date-wise performance
     let dateWisePerformance = [];
-    if (dailySearchResponse && dailySearchResponse.ok) {
+    if (dailySearchResponse && !dailySearchResponse.ok) {
+      await this.parseGoogleAdsError(dailySearchResponse, {
+        endpoint: searchEndpoint,
+        method: "POST",
+      });
+    } else if (dailySearchResponse && dailySearchResponse.ok) {
       try {
         const dailyData = await dailySearchResponse.json();
         const dailyRows = dailyData.results || [];
@@ -1035,8 +1116,8 @@ export class GoogleAdsService {
         name: c.name || "Unnamed Campaign",
         status: c.status || "UNKNOWN",
         channelType: c.advertisingChannelType || "SEARCH",
-        startDate: c.startDate || null,
-        endDate: c.endDate || null,
+        startDate: c.startDateTime ? c.startDateTime.split(" ")[0] : (c.startDate || null),
+        endDate: c.endDateTime ? c.endDateTime.split(" ")[0] : (c.endDate || null),
         impressions,
         clicks,
         // Convert micros to standard currency units (1,000,000 micros = 1 currency unit)

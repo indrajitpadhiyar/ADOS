@@ -575,7 +575,7 @@ export default function AdAccountsSection() {
   };
 
   return (
-    <div className="space-y-6 font-['Plus_Jakarta_Sans',sans-serif] animate-fadeIn select-none">
+    <div className="space-y-6 font-['Nunito_Sans',sans-serif] animate-fadeIn select-none">
       {/* Toast Alert */}
       {toastMessage && (
         <div className="fixed top-20 right-8 z-50 bg-[#0f172a] text-white text-xs font-semibold px-4 py-3 rounded-xl shadow-xl border border-slate-700 flex items-center gap-2.5 animate-fadeIn">

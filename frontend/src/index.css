@@ -1,6 +1,10 @@
 @import "tailwindcss";
 
 @layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
   * {
     box-sizing: border-box;
   }
@@ -9,25 +13,31 @@
     margin: 0;
     padding: 0;
     overflow-x: hidden;
-    font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-family: 'Nunito Sans', -apple-system, BlinkMacSystemFont, sans-serif;
     -webkit-font-smoothing: antialiased;
   }
 }
 
 @keyframes floatSlow {
-  0%, 100% {
+
+  0%,
+  100% {
     transform: translateY(0px) rotate(0deg);
   }
+
   50% {
     transform: translateY(-8px) rotate(0.5deg);
   }
 }
 
 @keyframes pulseSoft {
-  0%, 100% {
+
+  0%,
+  100% {
     opacity: 0.85;
     transform: scale(1);
   }
+
   50% {
     opacity: 1;
     transform: scale(1.03);
@@ -38,6 +48,7 @@
   0% {
     background-position: -200% 0;
   }
+
   100% {
     background-position: 200% 0;
   }
@@ -47,9 +58,11 @@
   0% {
     background-position: 0% 50%;
   }
+
   50% {
     background-position: 100% 50%;
   }
+
   100% {
     background-position: 0% 50%;
   }
@@ -91,10 +104,13 @@
 
 /* Smooth input cursor / caret animation */
 @keyframes smoothCaretBlink {
-  0%, 100% {
+
+  0%,
+  100% {
     opacity: 1;
     transform: translateY(-50%) scaleY(1);
   }
+
   50% {
     opacity: 0.12;
     transform: translateY(-50%) scaleY(0.92);
@@ -111,9 +127,12 @@
 
 /* Google Flow / ChatGPT AI Aura Glow Animation */
 @keyframes aiAuraGlow {
-  0%, 100% {
+
+  0%,
+  100% {
     box-shadow: 0 0 25px rgba(59, 130, 246, 0.22), 0 0 45px rgba(236, 72, 153, 0.16), 0 0 60px rgba(16, 185, 129, 0.14);
   }
+
   50% {
     box-shadow: 0 0 35px rgba(236, 72, 153, 0.28), 0 0 55px rgba(245, 158, 11, 0.22), 0 0 75px rgba(59, 130, 246, 0.2);
   }
@@ -130,12 +149,13 @@
 
 /* Hide scrollbar for IE, Edge and Firefox */
 .no-scrollbar {
-  -ms-overflow-style: none;  /* IE and Edge */
-  scrollbar-width: none;  /* Firefox */
+  -ms-overflow-style: none;
+  /* IE and Edge */
+  scrollbar-width: none;
+  /* Firefox */
 }
 
 /* Smooth momentum scrolling on mobile iOS/Android */
 .touch-scroll {
   -webkit-overflow-scrolling: touch;
 }
-

@@ -72,21 +72,11 @@ export default function AboutPage({ user }) {
   ];
 
   return (
-    <div className="relative min-h-screen w-full bg-[#fbfbfd] text-[#111113] font-['Plus_Jakarta_Sans',sans-serif] selection:bg-[#ff4a22] selection:text-white overflow-x-hidden">
-      {/* Ambient Lighting Accents (Light Pastel Theme) */}
-      <div className="absolute top-16 left-1/2 -translate-x-1/2 w-[850px] h-[450px] bg-gradient-to-b from-purple-100/60 via-pink-100/30 to-transparent blur-[140px] pointer-events-none" />
-      <div className="absolute top-[40%] -left-32 w-[550px] h-[550px] bg-blue-100/40 rounded-full blur-[150px] pointer-events-none" />
-      <div className="absolute top-[70%] -right-32 w-[550px] h-[550px] bg-emerald-100/40 rounded-full blur-[150px] pointer-events-none" />
-
-      {/* Subtle Micro-Grid */}
-      <div
-        className="absolute inset-0 pointer-events-none opacity-[0.025]"
-        style={{
-          backgroundImage:
-            "linear-gradient(#000 1px, transparent 1px), linear-gradient(90deg, #000 1px, transparent 1px)",
-          backgroundSize: "48px 48px",
-        }}
-      />
+    <div className="relative min-h-screen w-full bg-[#fbfbfd] text-[#111113] font-['Nunito_Sans',sans-serif] selection:bg-[#ff4a22] selection:text-white overflow-x-hidden">
+      {/* Ambient Lighting Accents (ADOS Warm Orange Theme) */}
+      <div className="absolute top-16 left-1/2 -translate-x-1/2 w-[850px] h-[450px] bg-gradient-to-b from-orange-100/70 via-amber-100/35 to-transparent blur-[140px] pointer-events-none" />
+      <div className="absolute top-[40%] -left-32 w-[550px] h-[550px] bg-orange-100/40 rounded-full blur-[150px] pointer-events-none" />
+      <div className="absolute top-[70%] -right-32 w-[550px] h-[550px] bg-amber-100/40 rounded-full blur-[150px] pointer-events-none" />
 
       {/* ================= HERO SECTION ================= */}
       <section className="relative z-10 pt-32 sm:pt-40 pb-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -96,8 +86,8 @@ export default function AboutPage({ user }) {
             animate={{ opacity: 1, y: 0 }}
             className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white border border-slate-200/90 text-xs sm:text-[13px] font-semibold text-slate-700 shadow-xs"
           >
-            <span className="w-2 h-2 rounded-full bg-pink-500 animate-pulse" />
-            <span className="tracking-wide uppercase text-pink-700 font-bold">About Ad Operating System</span>
+            <span className="w-2 h-2 rounded-full bg-[#ff4a22] animate-pulse" />
+            <span className="tracking-wide uppercase text-[#ff4a22] font-bold">About Ad Operating System</span>
             <span className="text-slate-300">•</span>
             <span className="text-slate-500">Our Story & Mission</span>
           </motion.div>
@@ -109,7 +99,7 @@ export default function AboutPage({ user }) {
             className="text-4xl sm:text-6xl lg:text-7xl font-extrabold tracking-tight leading-[1.08] text-slate-900"
           >
             Building the Operating System for{" "}
-            <span className="bg-gradient-to-r from-pink-600 via-purple-600 to-indigo-600 bg-clip-text text-transparent">
+            <span className="inline-block bg-[#e03e1a] text-white px-4 sm:px-5 py-1 sm:py-1.5 rounded-2xl mt-2 shadow-sm">
               Autonomous Advertising
             </span>
           </motion.h1>

@@ -250,4 +250,122 @@ describe("Google Ads OAuth Integration Test Suite", () => {
       assert.equal(resCustom.endDate, "2026-11-15");
     });
   });
+
+  describe("8. Google Ads API v26 Endpoints, Headers & Error Logging", () => {
+    test("parseGoogleAdsError extracts request-id, JSON error details, and non-JSON 404 body without leaking secrets", async () => {
+      const fakeJsonResponse = new Response(
+        JSON.stringify({
+          error: {
+            code: 404,
+            message: "Requested entity was not found.",
+            status: "NOT_FOUND",
+            details: [{ requestId: "req-json-123", errors: [{ message: "Customer not found", errorCode: { requestError: "UNKNOWN" } }] }],
+          },
+        }),
+        { status: 404, headers: { "request-id": "req-hdr-456" } }
+      );
+
+      const parsedJson = await GoogleAdsService.parseGoogleAdsError(fakeJsonResponse, {
+        endpoint: "https://googleads.googleapis.com/v26/customers/1234567890/googleAds:search",
+        method: "POST",
+      });
+      assert.equal(parsedJson.status, 404);
+      assert.equal(parsedJson.requestId, "req-hdr-456");
+      assert.equal(parsedJson.message, "Customer not found");
+      assert.ok(parsedJson.responseBody.includes("Requested entity was not found."));
+
+      const fakeHtml404Response = new Response("<html><title>404 Not Found</title></html>", {
+        status: 404,
+        headers: { "content-type": "text/html" },
+      });
+      const parsedHtml = await GoogleAdsService.parseGoogleAdsError(fakeHtml404Response, {
+        endpoint: "https://googleads.googleapis.com/v26/customers:listAccessibleCustomers",
+        method: "GET",
+      });
+      assert.equal(parsedHtml.status, 404);
+      assert.equal(parsedHtml.message, "HTTP 404 from Google Ads API");
+      assert.ok(parsedHtml.responseBody.includes("404 Not Found"));
+    });
+
+    test("getCampaigns calls v26 endpoint with clean customer ID, v26 date_time fields, and conditional login-customer-id", async () => {
+      const mockUserId = "507f1f77bcf86cd799439022";
+      const originalFindOne = GoogleAdsAccount.findOne;
+      const originalFetch = globalThis.fetch;
+      const originalGetDevToken = GoogleAdsService.getDeveloperToken;
+
+      GoogleAdsService.getDeveloperToken = () => "test_dev_token_123";
+
+      const capturedCalls = [];
+      GoogleAdsAccount.findOne = () => ({
+        select: () =>
+          Promise.resolve({
+            _id: mockUserId,
+            userId: mockUserId,
+            selectedCustomerId: "123-456-7890",
+            loginCustomerId: "999-888-7777",
+            selectedCustomerName: "Test Client",
+            selectedCustomerCurrency: "USD",
+            selectedCustomerTimeZone: "UTC",
+            isTestAccount: true,
+            isManagerAccount: false,
+            isProductionRestricted: false,
+            encryptedAccessToken: CryptoUtil.encrypt("fake_access_token"),
+            encryptedRefreshToken: CryptoUtil.encrypt("fake_refresh_token"),
+            tokenExpiry: new Date(Date.now() + 3600 * 1000),
+          }),
+      });
+
+      globalThis.fetch = async (url, init) => {
+        capturedCalls.push({ url, init });
+        const bodyObj = JSON.parse(init.body);
+        if (bodyObj.query.includes("FROM campaign")) {
+          return new Response(
+            JSON.stringify({
+              results: [
+                {
+                  campaign: {
+                    id: "111",
+                    name: "v26 Search Campaign",
+                    status: "ENABLED",
+                    advertisingChannelType: "SEARCH",
+                    startDateTime: "2026-11-01 00:00:00",
+                    endDateTime: "2026-12-31 23:59:59",
+                  },
+                  metrics: {
+                    impressions: "1000",
+                    clicks: "50",
+                    costMicros: "25000000",
+                    ctr: 0.05,
+                    averageCpc: "500000",
+                    conversions: 5,
+                    conversionsValue: 120,
+                  },
+                },
+              ],
+            }),
+            { status: 200 }
+          );
+        }
+        return new Response(JSON.stringify({ results: [] }), { status: 200 });
+      };
+
+      try {
+        const result = await GoogleAdsService.getCampaigns(mockUserId, { dateRange: "LAST_30_DAYS" });
+        assert.equal(capturedCalls.length, 2);
+        assert.equal(capturedCalls[0].url, "https://googleads.googleapis.com/v26/customers/1234567890/googleAds:search");
+        assert.equal(capturedCalls[0].init.method, "POST");
+        assert.equal(capturedCalls[0].init.headers["login-customer-id"], "9998887777");
+        assert.ok(capturedCalls[0].init.body.includes("campaign.start_date_time"));
+        assert.ok(!capturedCalls[0].init.body.includes("campaign.start_date,"));
+        assert.equal(result.campaigns.length, 1);
+        assert.equal(result.campaigns[0].startDate, "2026-11-01");
+        assert.equal(result.campaigns[0].endDate, "2026-12-31");
+        assert.equal(result.campaigns[0].cost, 25);
+      } finally {
+        GoogleAdsAccount.findOne = originalFindOne;
+        globalThis.fetch = originalFetch;
+        GoogleAdsService.getDeveloperToken = originalGetDevToken;
+      }
+    });
+  });
 });

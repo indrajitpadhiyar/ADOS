@@ -251,7 +251,7 @@ export default function GoogleAdsIntegrationPanel({ onToast, onOpenLinkTest }) {
   });
 
   return (
-    <div className="space-y-6 font-['Plus_Jakarta_Sans',sans-serif] animate-fadeIn">
+    <div className="space-y-6 font-['Nunito_Sans',sans-serif] animate-fadeIn">
       {/* Header Banner */}
       <div className="bg-gradient-to-r from-[#0f172a] via-[#1e293b] to-[#0f172a] text-white rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-800 flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div className="space-y-3 max-w-xl">
@@ -453,11 +453,24 @@ export default function GoogleAdsIntegrationPanel({ onToast, onOpenLinkTest }) {
                 >
                   <Building2 className="w-3.5 h-3.5 text-blue-600" />
                   <span>{selectedAccount ? "Switch Customer Account" : "Select Customer Account"}</span>
-                  <ChevronDown className="w-3.5 h-3.5 text-slate-500" />
+                  <motion.span
+                    animate={{ rotate: isDropdownOpen ? 180 : 0 }}
+                    transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                    className="flex items-center"
+                  >
+                    <ChevronDown className="w-3.5 h-3.5 text-slate-500" />
+                  </motion.span>
                 </button>
 
-                {isDropdownOpen && (
-                  <div className="absolute right-0 mt-2 w-80 bg-white rounded-2xl shadow-xl border border-slate-200 py-2 z-40 max-h-72 overflow-y-auto">
+                <AnimatePresence>
+                  {isDropdownOpen && (
+                    <motion.div
+                      initial={{ opacity: 0, y: -6, scale: 0.97 }}
+                      animate={{ opacity: 1, y: 0, scale: 1 }}
+                      exit={{ opacity: 0, y: -4, scale: 0.97 }}
+                      transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+                      className="absolute right-0 mt-2 w-80 bg-white/95 backdrop-blur-xl rounded-2xl shadow-[0_18px_42px_-12px_rgba(15,23,42,0.16)] border border-slate-200/90 py-2 z-40 max-h-72 overflow-y-auto"
+                    >
                     <div className="px-3 py-2 border-b border-slate-100 flex items-center justify-between text-[11px] font-bold text-slate-500">
                       <span>Accessible Customers ({accessibleCustomers.length})</span>
                       <button
@@ -515,8 +528,9 @@ export default function GoogleAdsIntegrationPanel({ onToast, onOpenLinkTest }) {
                         </div>
                       ))
                     )}
-                  </div>
-                )}
+                    </motion.div>
+                  )}
+                </AnimatePresence>
               </div>
             </div>
 

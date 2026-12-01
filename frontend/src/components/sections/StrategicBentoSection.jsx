@@ -120,7 +120,7 @@ export default function StrategicBentoSection() {
   return (
     <section
       ref={containerRef}
-      className="relative w-full py-24 sm:py-32 bg-[#fafbfc] border-t border-slate-200/60 overflow-hidden font-['Plus_Jakarta_Sans',sans-serif]"
+      className="relative w-full py-24 sm:py-32 bg-[#fafbfc] border-t border-slate-200/60 overflow-hidden font-['Nunito_Sans',sans-serif]"
     >
       <div className="max-w-7xl mx-auto px-6 sm:px-10">
         {/* ================= SECTION HEADER (DITTO MATCHING REFERENCE) ================= */}

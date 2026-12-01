@@ -101,21 +101,11 @@ export default function ResultsPage({ user }) {
   ];
 
   return (
-    <div className="relative min-h-screen w-full bg-[#fbfbfd] text-[#111113] font-['Plus_Jakarta_Sans',sans-serif] selection:bg-[#ff4a22] selection:text-white overflow-x-hidden">
+    <div className="relative min-h-screen w-full bg-[#fbfbfd] text-[#111113] font-['Nunito_Sans',sans-serif] selection:bg-[#ff4a22] selection:text-white overflow-x-hidden">
       {/* Ambient Lighting Accents (Light Pastel Theme) */}
       <div className="absolute top-16 left-1/2 -translate-x-1/2 w-[850px] h-[450px] bg-gradient-to-b from-amber-100/60 via-orange-100/30 to-transparent blur-[140px] pointer-events-none" />
       <div className="absolute top-[40%] -right-32 w-[550px] h-[550px] bg-emerald-100/40 rounded-full blur-[150px] pointer-events-none" />
       <div className="absolute top-[75%] -left-32 w-[550px] h-[550px] bg-blue-100/40 rounded-full blur-[150px] pointer-events-none" />
-
-      {/* Subtle Micro-Grid */}
-      <div
-        className="absolute inset-0 pointer-events-none opacity-[0.025]"
-        style={{
-          backgroundImage:
-            "linear-gradient(#000 1px, transparent 1px), linear-gradient(90deg, #000 1px, transparent 1px)",
-          backgroundSize: "48px 48px",
-        }}
-      />
 
       {/* ================= HERO SECTION ================= */}
       <section className="relative z-10 pt-32 sm:pt-40 pb-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -138,7 +128,7 @@ export default function ResultsPage({ user }) {
             className="text-4xl sm:text-6xl lg:text-7xl font-extrabold tracking-tight leading-[1.08] text-slate-900"
           >
             Real Results. Proven Returns.{" "}
-            <span className="bg-gradient-to-r from-amber-600 via-orange-600 to-emerald-600 bg-clip-text text-transparent">
+            <span className="inline-block bg-[#e03e1a] text-white px-4 sm:px-5 py-1 sm:py-1.5 rounded-2xl mt-2 shadow-sm">
               Zero Marketing Fluff.
             </span>
           </motion.h1>

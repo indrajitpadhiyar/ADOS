@@ -61,7 +61,7 @@ export default function ReportsSection({ dateRange = "LAST_30_DAYS" }) {
   const currencySymbol = analytics?.currencySymbol || "₹";
 
   return (
-    <div className="space-y-6 font-['Plus_Jakarta_Sans',sans-serif] animate-fadeIn select-none">
+    <div className="space-y-6 font-['Nunito_Sans',sans-serif] animate-fadeIn select-none">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>

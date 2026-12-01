@@ -121,7 +121,7 @@ export default function LegalLayout({
   ];
 
   return (
-    <div className="min-h-screen bg-[#fafbfc] text-[#0f172a] font-['Plus_Jakarta_Sans',sans-serif] selection:bg-slate-900 selection:text-white flex flex-col antialiased">
+    <div className="min-h-screen bg-[#fafbfc] text-[#0f172a] font-['Nunito_Sans',sans-serif] selection:bg-slate-900 selection:text-white flex flex-col antialiased">
       {/* Top Precision Reading Indicator */}
       <div className="fixed top-0 left-0 right-0 h-[2px] bg-slate-200/80 z-50">
         <div

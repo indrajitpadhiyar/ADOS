@@ -121,6 +121,7 @@ export default function FullPageAuth({ onLoginSuccess }) {
 
   const [isGoogleLoaded, setIsGoogleLoaded] = useState(false);
   const googleBtnRef = useRef(null);
+  const processedAuthCodeRef = useRef(null);
 
   // Initialize Google Identity Services (GSI) Credential (ID Token) Popup Flow
   useEffect(() => {
@@ -385,6 +386,8 @@ export default function FullPageAuth({ onLoginSuccess }) {
     const isAuthCallback = params.get("auth_callback") === "success";
 
     if (authCode && isAuthCallback) {
+      if (processedAuthCodeRef.current === authCode) return;
+      processedAuthCodeRef.current = authCode;
       window.history.replaceState({}, document.title, window.location.pathname);
       setIsLoading(true);
       fetch(`${API_BASE_URL}/exchange-token`, {
@@ -438,6 +441,8 @@ export default function FullPageAuth({ onLoginSuccess }) {
 
     // 3. Check for authorization code returned directly to frontend (?code=...)
     if (authCode) {
+      if (processedAuthCodeRef.current === authCode) return;
+      processedAuthCodeRef.current = authCode;
       window.history.replaceState({}, document.title, window.location.pathname);
       setIsLoading(true);
       const savedRedirectUri = typeof sessionStorage !== "undefined"
@@ -457,7 +462,13 @@ export default function FullPageAuth({ onLoginSuccess }) {
           redirectUri: redirectUriToUse,
         }),
       })
-        .then((res) => res.json())
+        .then(async (res) => {
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) {
+            throw new Error(data?.message || "Google authentication failed.");
+          }
+          return data;
+        })
         .then((data) => {
           if (data.data?.accessToken) {
             localStorage.setItem("ados_token", data.data.accessToken);
@@ -842,7 +853,7 @@ export default function FullPageAuth({ onLoginSuccess }) {
   };
 
   return (
-    <div className="relative min-h-screen w-full overflow-x-hidden flex flex-col justify-between selection:bg-[#ff5e1e] selection:text-white font-['Outfit','Poppins','Plus_Jakarta_Sans',sans-serif]">
+    <div className="relative min-h-screen w-full overflow-x-hidden flex flex-col justify-between selection:bg-[#ff5e1e] selection:text-white font-['Nunito_Sans',sans-serif]">
       {/* Ultra HD Crisp Background Canvas */}
       <div className="fixed inset-0 z-0 overflow-hidden pointer-events-none select-none">
         <img
