@@ -180,7 +180,7 @@ export default function DashboardSidebar({
             >
               <div className="flex items-center justify-between gap-1.5 mb-1.5">
                 <div className="flex items-center gap-1.5 text-[11px] font-bold text-blue-900">
-                  <span className="w-2 h-2 rounded-full bg-blue-600 animate-ping" />
+                  <span className="w-2 h-2 rounded-full bg-blue-600" />
                   <span>New Alert</span>
                 </div>
                 {onDismissNotification && (
@@ -234,7 +234,7 @@ export default function DashboardSidebar({
               />
             </div>
             <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[9px] font-bold bg-blue-50 text-blue-700 border border-blue-200/60">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
               AI Agent
             </span>
           </div>

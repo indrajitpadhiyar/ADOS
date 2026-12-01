@@ -310,7 +310,7 @@ export default function SettingsSection({ user, onUpdateUser }) {
           <div>
             <div className="text-xs font-bold text-slate-900 leading-tight">{profileForm.name}</div>
             <div className="text-[10px] text-emerald-600 font-semibold flex items-center gap-1">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
               <span>{currentUser?.role === "admin" ? "Admin" : "Account Owner"}</span>
             </div>
           </div>

@@ -85,7 +85,7 @@ export default function DeviceShowcaseSection({ onOpenContact }) {
         {/* ================= SECTION HEADER ================= */}
         <div className="text-center max-w-3xl mx-auto space-y-4">
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-slate-200 shadow-2xs">
-            <span className="w-2 h-2 rounded-full bg-blue-600 animate-pulse" />
+            <span className="w-2 h-2 rounded-full bg-blue-600" />
             <span className="text-blue-700 text-[11px] font-extrabold tracking-wider uppercase">
               Autonomous Intelligence
             </span>
@@ -97,7 +97,7 @@ export default function DeviceShowcaseSection({ onOpenContact }) {
 
           <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-[#111113] tracking-tight leading-[1.12]">
             Turning data into real{" "}
-            <span className="bg-gradient-to-r from-blue-600 via-indigo-600 to-violet-600 bg-clip-text text-transparent">
+            <span className="inline-block bg-[#e03e1a] text-white px-4 sm:px-5 py-1 sm:py-1.5 rounded-2xl mt-2 shadow-sm">
               actions and ideas.
             </span>
           </h2>
@@ -233,7 +233,7 @@ export default function DeviceShowcaseSection({ onOpenContact }) {
                   </div>
                   <span className="text-slate-300 mx-1">|</span>
                   <div className="flex items-center gap-1.5">
-                    <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+                    <span className="w-2 h-2 rounded-full bg-emerald-500" />
                     <span className="text-xs font-bold text-slate-800 tracking-tight">
                       ADOS Intelligence Engine
                     </span>
@@ -420,7 +420,7 @@ export default function DeviceShowcaseSection({ onOpenContact }) {
 
                           {/* Float Pin at Peak */}
                           <div className="absolute top-0 right-4 sm:right-8 bg-slate-900 text-white text-[10px] font-bold px-2 py-1 rounded-md shadow-md border border-slate-700 flex items-center gap-1.5">
-                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping" />
+                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
                             <span>Peak ROAS: 5.2x</span>
                           </div>
                         </div>
@@ -554,7 +554,7 @@ export default function DeviceShowcaseSection({ onOpenContact }) {
                         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                           <div>
                             <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 text-[10.5px] font-bold">
-                              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
                               <span>Live Simulation Stage</span>
                             </div>
                             <div className="text-xl sm:text-2xl font-black mt-1.5">

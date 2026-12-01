@@ -181,7 +181,7 @@ export default function PlatformsPage({ user }) {
             animate={{ opacity: 1, y: 0 }}
             className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white border border-slate-200/90 text-xs sm:text-[13px] font-semibold text-slate-700 shadow-xs"
           >
-            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+            <span className="w-2 h-2 rounded-full bg-emerald-500" />
             <span className="tracking-wide uppercase text-emerald-700 font-bold">5+ Supported Ad Networks</span>
             <span className="text-slate-300">•</span>
             <span className="text-slate-500">Enterprise Native Connectors</span>

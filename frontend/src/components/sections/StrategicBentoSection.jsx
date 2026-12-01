@@ -2,6 +2,7 @@ import React, { useRef, useEffect, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { TrendingUp } from "lucide-react";
+import PlatformLogo from "../common/PlatformLogo";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -275,43 +276,27 @@ export default function StrategicBentoSection() {
           >
             {/* Top Row: Two Squircle Tiles */}
             <div className="grid grid-cols-2 gap-4">
-              {/* Squircle 1: 3D Gold Geometric Cube + 2 Avatars */}
+              {/* Squircle 1: ADOS Brand Icon + Connected Ad Platform Logos */}
               <div className="bg-[#18191f] rounded-3xl p-5 border border-white/[0.06] flex flex-col items-center justify-between min-h-[140px] shadow-inner">
-                {/* 3D Geometric Gold Cube Icon */}
-                <div className="w-11 h-11 flex items-center justify-center">
-                  <svg className="w-10 h-10" viewBox="0 0 40 40" fill="none">
-                    {/* Isometric Cube Layers */}
-                    <path
-                      d="M20 6 L32 13 L20 20 L8 13 Z"
-                      fill="#f59e0b"
-                      opacity="0.9"
-                    />
-                    <path
-                      d="M8 13 L20 20 L20 34 L8 27 Z"
-                      fill="#d97706"
-                      opacity="0.8"
-                    />
-                    <path
-                      d="M32 13 L20 20 L20 34 L32 27 Z"
-                      fill="#b45309"
-                      opacity="0.9"
-                    />
-                    <path
-                      d="M20 10 L28 15 L20 20 L12 15 Z"
-                      stroke="#fef08a"
-                      strokeWidth="1.2"
-                      fill="none"
-                    />
-                  </svg>
+                {/* Real ADOS Brand Icon */}
+                <div className="w-11 h-11 rounded-2xl bg-white/[0.06] border border-white/10 p-2 flex items-center justify-center shadow-sm">
+                  <img
+                    src="/ados-icon.png"
+                    alt="ADOS"
+                    className="w-full h-full object-contain select-none"
+                  />
                 </div>
 
-                {/* Overlapping User Avatars */}
-                <div className="flex -space-x-2.5 mt-3">
-                  <div className="w-8 h-8 rounded-full ring-2 ring-[#18191f] overflow-hidden bg-gradient-to-tr from-amber-500 to-orange-400 flex items-center justify-center text-[10px] font-bold text-white shadow-sm">
-                    👨‍💼
+                {/* Real Overlapping Ad Platform Logos */}
+                <div className="flex items-center -space-x-2 mt-3">
+                  <div className="rounded-full ring-2 ring-[#18191f] bg-white p-0.5 shadow-sm">
+                    <PlatformLogo platform="meta" size="xs" />
                   </div>
-                  <div className="w-8 h-8 rounded-full ring-2 ring-[#18191f] overflow-hidden bg-gradient-to-tr from-rose-500 to-purple-500 flex items-center justify-center text-[10px] font-bold text-white shadow-sm">
-                    👩‍💼
+                  <div className="rounded-full ring-2 ring-[#18191f] bg-white p-0.5 shadow-sm">
+                    <PlatformLogo platform="google" size="xs" />
+                  </div>
+                  <div className="rounded-full ring-2 ring-[#18191f] bg-white p-0.5 shadow-sm">
+                    <PlatformLogo platform="amazon" size="xs" />
                   </div>
                 </div>
               </div>

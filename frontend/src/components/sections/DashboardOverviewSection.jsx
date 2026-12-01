@@ -290,7 +290,7 @@ export default function DashboardOverviewSection({ user, dateRange = "LAST_30_DA
           <div className="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between text-[11px]">
             {googleData.connected ? (
               <span className="text-emerald-700 font-semibold flex items-center gap-1">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
                 <span>Live API Sync Active</span>
               </span>
             ) : (
@@ -341,7 +341,7 @@ export default function DashboardOverviewSection({ user, dateRange = "LAST_30_DA
           <div className="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between text-[11px]">
             {metaData.connected ? (
               <span className="text-emerald-700 font-semibold flex items-center gap-1">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
                 <span>Live API Sync Active</span>
               </span>
             ) : (

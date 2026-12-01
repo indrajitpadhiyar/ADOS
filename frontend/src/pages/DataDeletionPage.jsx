@@ -64,7 +64,7 @@ Thank you,
       {confirmationCode && (
         <div className="mb-6 p-6 rounded-2xl bg-emerald-50 border border-emerald-200/90 text-emerald-950 shadow-xs">
           <div className="flex items-center gap-2.5 font-bold text-emerald-900 text-base mb-2">
-            <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
+            <span className="w-2.5 h-2.5 rounded-full bg-emerald-500" />
             Meta Data Deletion Request Processed Successfully
           </div>
           <p className="text-sm text-emerald-800 leading-relaxed mb-3">

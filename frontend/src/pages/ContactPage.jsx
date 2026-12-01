@@ -114,7 +114,7 @@ export default function ContactPage({ user }) {
 
         {/* Support Online Pill */}
         <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-50 border border-emerald-200/80 text-emerald-700 text-xs font-semibold shadow-2xs">
-          <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+          <span className="w-2 h-2 rounded-full bg-emerald-500" />
           <span className="hidden sm:inline">Support Online · 2h Response</span>
           <span className="sm:hidden">Online</span>
         </div>

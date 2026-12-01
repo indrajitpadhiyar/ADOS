@@ -257,7 +257,7 @@ export default function GoogleAdsIntegrationPanel({ onToast, onOpenLinkTest }) {
         <div className="space-y-3 max-w-xl">
           <div className="flex flex-wrap items-center gap-2">
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 text-[11px] font-bold">
-              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+              <span className="w-2 h-2 rounded-full bg-emerald-400" />
               <span>Google Ads API v18</span>
             </span>
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-blue-500/15 text-blue-300 border border-blue-500/30 text-[11px] font-bold">
@@ -415,7 +415,7 @@ export default function GoogleAdsIntegrationPanel({ onToast, onOpenLinkTest }) {
                       {selectedAccount ? selectedAccount.name : "No Customer Account Selected"}
                     </h3>
                     <span className="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold flex items-center gap-1">
-                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
                       <span>Connected</span>
                     </span>
                     {selectedAccount?.isTestAccount ? (
