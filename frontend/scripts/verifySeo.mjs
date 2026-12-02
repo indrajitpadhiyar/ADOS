@@ -27,6 +27,7 @@ function runVerification() {
     robotsTxt.includes(`Sitemap: ${SITE_URL}/sitemap.xml`),
     "robots.txt must reference production sitemap.xml"
   );
+  assert.ok(!robotsTxt.includes("ados.online"), "robots.txt must not contain old domain ados.online");
 
   // 2. Verify sitemap.xml
   const sitemapPath = path.join(DIST_DIR, "sitemap.xml");
@@ -34,6 +35,7 @@ function runVerification() {
   const sitemapXml = fs.readFileSync(sitemapPath, "utf8");
   assert.ok(!sitemapXml.includes("localhost"), "sitemap.xml must not contain localhost");
   assert.ok(!sitemapXml.includes("onrender.com"), "sitemap.xml must not contain onrender.com");
+  assert.ok(!sitemapXml.includes("ados.online"), "sitemap.xml must not contain old domain ados.online");
 
   const expectedPaths = [
     ...STATIC_PUBLIC_ROUTES.map((r) => r.path),

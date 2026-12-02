@@ -1,4 +1,4 @@
-export const SITE_URL = "https://ados.online";
+export const SITE_URL = "https://adoshub.online";
 export const SITE_NAME = "ADOS — AI Advertising Analytics Platform";
 export const BRAND_NAME = "ADOS";
 export const PARENT_ORG = "IDR TECH";

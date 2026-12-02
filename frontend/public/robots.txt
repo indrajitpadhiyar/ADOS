@@ -1,5 +1,5 @@
-# ADOS (Ad Operating System) - Search & AI Crawler Policy
-# Production Domain: https://ados.online
+# ADOS (AI Advertising Analytics Platform) - Search & AI Crawler Policy
+# Production Domain: https://adoshub.online
 
 # Google Search
 User-agent: Googlebot
@@ -68,4 +68,4 @@ Disallow: /settings
 Disallow: /auth
 Disallow: /api/
 
-Sitemap: https://ados.online/sitemap.xml
+Sitemap: https://adoshub.online/sitemap.xml
