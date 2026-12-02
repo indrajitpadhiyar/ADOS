@@ -107,7 +107,7 @@ export default function AboutPage({ user }) {
             className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white border border-slate-200/90 text-xs sm:text-[13px] font-semibold text-slate-700 shadow-xs"
           >
             <span className="w-2 h-2 rounded-full bg-[#ff4a22]" />
-            <span className="tracking-wide uppercase text-[#ff4a22] font-bold">About Ad Operating System</span>
+            <span className="tracking-wide uppercase text-[#ff4a22] font-bold">About ADOS Platform</span>
             <span className="text-slate-300">•</span>
             <span className="text-slate-500">Our Story & Mission</span>
           </motion.div>
@@ -118,9 +118,9 @@ export default function AboutPage({ user }) {
             transition={{ delay: 0.1 }}
             className="text-4xl sm:text-6xl lg:text-7xl font-extrabold tracking-tight leading-[1.08] text-slate-900"
           >
-            Building the Operating System for{" "}
+            Building a Unified Platform for{" "}
             <span className="inline-block bg-[#e03e1a] text-white px-4 sm:px-5 py-1 sm:py-1.5 rounded-2xl mt-2 shadow-sm">
-              Autonomous Advertising
+              Cross-Platform Ad Analytics
             </span>
           </motion.h1>
 
@@ -191,7 +191,7 @@ export default function AboutPage({ user }) {
               stop-loss protections that prevent burning money?
             </p>
             <p>
-              That became the blueprint for <strong className="text-slate-900 font-semibold">ADOS (Ad Operating System)</strong>.
+              That became the blueprint for <strong className="text-slate-900 font-semibold">ADOS (AI Advertising Analytics Platform)</strong>.
             </p>
           </div>
         </div>

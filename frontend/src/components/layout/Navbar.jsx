@@ -126,7 +126,7 @@ export default function Navbar({ onOpenContact, onOpenAuth, onOpenDashboard, use
               window.scrollTo({ top: 0, behavior: "smooth" });
             }}
             className="flex items-center group cursor-pointer shrink-0"
-            title="ADOS - Ad Operating System"
+            title="ADOS — AI Advertising Analytics Platform"
           >
             <img
               src="/ados-logo-dark.png"

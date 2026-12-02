@@ -9,7 +9,7 @@ const FAQS = [
   {
     question: "What is ADOS?",
     answer:
-      "ADOS (Ad Operating System), built by IDR TECH, is a unified AI advertising analytics platform that connects Google Ads, Meta Ads, and Snapchat Ads into a single read-only performance dashboard.",
+      "ADOS, built by IDR TECH, is a unified AI advertising analytics platform that connects Google Ads, Meta Ads, and Snapchat Ads into a single read-only performance dashboard.",
   },
   {
     question: "Which ad platforms are currently live on ADOS?",

@@ -181,10 +181,10 @@ export default function Footer({ onOpenContact }) {
           {/* Brand Tagline */}
           <div className="footer-social-link flex flex-col space-y-1">
             <span className="text-xs uppercase font-bold tracking-widest text-[#ff5e3a]">
-              Ad Operating System
+              AI Advertising Platform
             </span>
             <span className="text-xs sm:text-sm text-slate-400 font-light">
-              Next-generation autonomous AI advertising platform
+              Unified cross-platform advertising analytics &amp; AI creative studio
             </span>
           </div>
 

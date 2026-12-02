@@ -263,7 +263,7 @@ export default function ContactPage({ user }) {
             <div className="p-5 rounded-2xl bg-slate-50 border border-slate-200/70 text-xs text-slate-500 flex items-center justify-between">
               <div>
                 <span className="font-bold text-slate-800 block">IDR TECH</span>
-                <span>Autonomous Advertising Operating Systems</span>
+                <span>AI Advertising Analytics Platform</span>
               </div>
               <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white border border-slate-200 text-slate-600 font-medium">
                 <Globe className="w-3.5 h-3.5 text-slate-400" />

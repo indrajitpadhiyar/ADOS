@@ -25,7 +25,7 @@ export const BLOG_POSTS = [
         heading: "Definition: What an AI Ads Management Platform Does",
         body: [
           "An AI ads management platform is software that connects multiple digital advertising networks—such as Google Ads, Meta Ads (Facebook and Instagram), and Snapchat Ads—into a single analytics and decision-support workspace.",
-          "Instead of logging into separate ad managers and exporting CSV spreadsheets, marketers use a unified operating system to monitor spend, impressions, clicks, CTR, CPC, CPM, conversions, and return on ad spend (ROAS) side by side.",
+          "Instead of logging into separate ad managers and exporting CSV spreadsheets, marketers use a unified advertising platform to monitor spend, impressions, clicks, CTR, CPC, CPM, conversions, and return on ad spend (ROAS) side by side.",
         ],
       },
       {

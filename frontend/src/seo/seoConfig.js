@@ -1,5 +1,5 @@
 export const SITE_URL = "https://ados.online";
-export const SITE_NAME = "ADOS — Ad Operating System";
+export const SITE_NAME = "ADOS — AI Advertising Analytics Platform";
 export const BRAND_NAME = "ADOS";
 export const PARENT_ORG = "IDR TECH";
 export const CONTACT_EMAIL = "adoshub.online@gmail.com";
@@ -11,7 +11,7 @@ export function buildOrganizationSchema() {
     "@context": "https://schema.org",
     "@type": "Organization",
     name: BRAND_NAME,
-    alternateName: "ADOS — Ad Operating System",
+    alternateName: "ADOS AI Advertising Platform",
     url: SITE_URL,
     logo: LOGO_URL,
     email: CONTACT_EMAIL,
@@ -44,7 +44,7 @@ export function buildSoftwareApplicationSchema() {
   return {
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
-    name: "ADOS — Ad Operating System",
+    name: "ADOS — AI Advertising Analytics Platform",
     applicationCategory: "BusinessApplication",
     operatingSystem: "Web",
     url: SITE_URL,
@@ -96,7 +96,7 @@ export const STATIC_PUBLIC_ROUTES = [
       "Connect Google Ads, Meta Ads, and Snapchat Ads in one unified advertising analytics dashboard. Track spend, impressions, clicks, CTR, CPC, and ROAS in real time.",
     changefreq: "weekly",
     priority: "1.0",
-    h1: "Advertising Operating System",
+    h1: "Unified AI Advertising Analytics Platform",
     summary:
       "ADOS is a unified AI advertising analytics platform for connecting Google Ads, Meta Ads, and Snapchat Ads into one central reporting cockpit.",
   },
@@ -289,12 +289,12 @@ export const STATIC_PUBLIC_ROUTES = [
   },
   {
     path: "/about",
-    title: "About ADOS | Building the Ad Operating System",
+    title: "About ADOS | Unified AI Advertising Analytics Platform",
     description:
-      "Learn about ADOS (Ad Operating System) by IDR TECH—our mission to unify fragmented advertising dashboards into one clear analytics platform.",
+      "Learn about ADOS by IDR TECH—our mission to unify fragmented advertising dashboards into one clear analytics platform.",
     changefreq: "monthly",
     priority: "0.7",
-    h1: "Building the Operating System for Autonomous Advertising",
+    h1: "Building a Unified Platform for Cross-Platform Ad Analytics",
     summary:
       "About ADOS and IDR TECH's mission to simplify cross-platform advertising analytics.",
   },

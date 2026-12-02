@@ -156,7 +156,7 @@ export default function LegalLayout({
                   </span>
                 </div>
                 <span className="text-[10px] tracking-wider text-slate-400 mt-0.5 font-medium">
-                  Adaptive Digital Operating System
+                  AI Advertising Analytics Platform
                 </span>
               </div>
             </Link>
