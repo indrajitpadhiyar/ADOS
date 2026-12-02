@@ -1,6 +1,8 @@
 import React, { useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import LegalLayout from "../components/legal/LegalLayout";
+import SeoHead from "../components/common/SeoHead";
+import { STATIC_PUBLIC_ROUTES, buildBreadcrumbSchema } from "../seo/seoConfig";
 import {
   ExternalLink,
   Copy,
@@ -51,8 +53,22 @@ Thank you,
     emailSubject
   )}&body=${encodeURIComponent(emailBodyTemplate)}`;
 
+  const meta = STATIC_PUBLIC_ROUTES.find((r) => r.path === "/data-deletion");
+
   return (
-    <LegalLayout
+    <>
+      <SeoHead
+        title={meta.title}
+        description={meta.description}
+        path="/data-deletion"
+        schemas={[
+          buildBreadcrumbSchema([
+            { name: "Home", url: "/" },
+            { name: "User Data Deletion", url: "/data-deletion" },
+          ]),
+        ]}
+      />
+      <LegalLayout
       user={user}
       title="ADOS User Data Deletion Instructions"
       subtitle="ADOS respects users' privacy and provides a process for requesting deletion of personal information and connected advertising account data."
@@ -483,5 +499,6 @@ Thank you,
         </div>
       </section>
     </LegalLayout>
+    </>
   );
 }

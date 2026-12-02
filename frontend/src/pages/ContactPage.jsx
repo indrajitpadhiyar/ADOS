@@ -18,6 +18,8 @@ import {
   ChevronDown,
 } from "lucide-react";
 import PlatformLogo from "../components/common/PlatformLogo";
+import SeoHead from "../components/common/SeoHead";
+import { STATIC_PUBLIC_ROUTES, buildBreadcrumbSchema } from "../seo/seoConfig";
 
 export default function ContactPage({ user }) {
   const currentUser = user || (() => {
@@ -81,8 +83,21 @@ export default function ContactPage({ user }) {
     },
   ];
 
+  const meta = STATIC_PUBLIC_ROUTES.find((r) => r.path === "/contact");
+
   return (
     <div className="min-h-screen w-full bg-[#fbfbfd] text-[#111113] font-['Nunito_Sans',sans-serif] selection:bg-[#ff4a22] selection:text-white relative overflow-x-hidden flex flex-col justify-between">
+      <SeoHead
+        title={meta.title}
+        description={meta.description}
+        path="/contact"
+        schemas={[
+          buildBreadcrumbSchema([
+            { name: "Home", url: "/" },
+            { name: "Contact", url: "/contact" },
+          ]),
+        ]}
+      />
       {/* Ambient Lighting Accents */}
       <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[450px] bg-gradient-to-b from-orange-100/50 via-purple-100/30 to-transparent blur-[120px] pointer-events-none" />
       <div className="absolute top-1/3 -left-32 w-[450px] h-[450px] bg-blue-100/40 rounded-full blur-[110px] pointer-events-none" />

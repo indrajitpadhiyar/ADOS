@@ -2,6 +2,8 @@ import React, { useState, useEffect, useMemo } from "react";
 import { Link } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import ModernSelect from "../components/common/ModernSelect";
+import SeoHead from "../components/common/SeoHead";
+import { STATIC_PUBLIC_ROUTES, buildBreadcrumbSchema } from "../seo/seoConfig";
 import {
   ArrowLeft,
   Search,
@@ -193,8 +195,21 @@ export default function SupportPage({ user }) {
     });
   }, [selectedCategory, searchQuery]);
 
+  const meta = STATIC_PUBLIC_ROUTES.find((r) => r.path === "/support");
+
   return (
     <div className="min-h-screen w-full bg-[#fbfbfd] text-[#111113] font-['Nunito_Sans',sans-serif] selection:bg-[#ff4a22] selection:text-white relative overflow-x-hidden flex flex-col justify-between">
+      <SeoHead
+        title={meta.title}
+        description={meta.description}
+        path="/support"
+        schemas={[
+          buildBreadcrumbSchema([
+            { name: "Home", url: "/" },
+            { name: "Support", url: "/support" },
+          ]),
+        ]}
+      />
       {/* Ambient Lighting Accents */}
       <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[850px] h-[450px] bg-gradient-to-b from-orange-100/50 via-blue-100/30 to-transparent blur-[130px] pointer-events-none" />
       <div className="absolute top-1/3 -left-32 w-[450px] h-[450px] bg-amber-100/40 rounded-full blur-[110px] pointer-events-none" />

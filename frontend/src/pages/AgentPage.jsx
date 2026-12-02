@@ -10,6 +10,8 @@ import {
 import InteractiveParticleSphere from "../components/common/InteractiveParticleSphere";
 import agentImg from "../assets/agent.png";
 import PlatformLogo from "../components/common/PlatformLogo";
+import SeoHead from "../components/common/SeoHead";
+import { STATIC_PUBLIC_ROUTES, buildBreadcrumbSchema } from "../seo/seoConfig";
 
 export default function AgentPage() {
   const [email, setEmail] = useState("");
@@ -77,8 +79,21 @@ export default function AgentPage() {
     }, 700);
   };
 
+  const meta = STATIC_PUBLIC_ROUTES.find((r) => r.path === "/agent");
+
   return (
     <div className="min-h-screen w-full bg-[#fcfcfd] text-[#111113] font-['Nunito_Sans',sans-serif] selection:bg-[#ff4a22] selection:text-white relative overflow-x-hidden flex flex-col justify-between">
+      <SeoHead
+        title={meta.title}
+        description={meta.description}
+        path="/agent"
+        schemas={[
+          buildBreadcrumbSchema([
+            { name: "Home", url: "/" },
+            { name: "Autonomous AI Agent", url: "/agent" },
+          ]),
+        ]}
+      />
       {/* ================= MAIN COMING SOON HERO ================= */}
       <main
         ref={heroRef}

@@ -115,28 +115,40 @@ export default function Footer({ onOpenContact }) {
           {/* Left: Nav Links */}
           <nav className="flex flex-wrap items-center gap-6 sm:gap-8 md:gap-10 text-sm sm:text-base text-slate-300 font-medium">
             <Link
+              to="/features"
+              className="footer-nav-link hover:text-white transition-colors duration-200"
+            >
+              Features
+            </Link>
+            <Link
               to="/platforms"
               className="footer-nav-link hover:text-white transition-colors duration-200"
             >
               Platforms
             </Link>
             <Link
-              to="/results"
+              to="/pricing"
               className="footer-nav-link hover:text-white transition-colors duration-200"
             >
-              Results
+              Pricing
+            </Link>
+            <Link
+              to="/blog"
+              className="footer-nav-link hover:text-white transition-colors duration-200"
+            >
+              Blog
+            </Link>
+            <Link
+              to="/faq"
+              className="footer-nav-link hover:text-white transition-colors duration-200"
+            >
+              FAQ
             </Link>
             <Link
               to="/about"
               className="footer-nav-link hover:text-white transition-colors duration-200"
             >
               About
-            </Link>
-            <Link
-              to="/support"
-              className="footer-nav-link hover:text-white transition-colors duration-200"
-            >
-              Support
             </Link>
             <Link
               to="/contact"
@@ -202,6 +214,51 @@ export default function Footer({ onOpenContact }) {
             >
               Facebook
             </a>
+          </div>
+        </div>
+
+        {/* ================= SEO DIRECTORY: PLATFORMS & SOLUTIONS ================= */}
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-6 py-8 border-t border-white/10 mt-6 text-xs sm:text-sm">
+          <div>
+            <p className="font-bold uppercase tracking-wider text-slate-400 mb-3 text-xs">
+              Live Platforms
+            </p>
+            <ul className="space-y-2 text-slate-300">
+              <li><Link to="/platforms/google-ads" className="hover:text-white transition-colors">Google Ads Analytics</Link></li>
+              <li><Link to="/platforms/meta-ads" className="hover:text-white transition-colors">Meta Ads Analytics</Link></li>
+              <li><Link to="/platforms/snapchat-ads" className="hover:text-white transition-colors">Snapchat Ads Analytics</Link></li>
+            </ul>
+          </div>
+          <div>
+            <p className="font-bold uppercase tracking-wider text-slate-400 mb-3 text-xs">
+              Upcoming Channels
+            </p>
+            <ul className="space-y-2 text-slate-300">
+              <li><Link to="/platforms/youtube-ads" className="hover:text-white transition-colors">YouTube Ads</Link></li>
+              <li><Link to="/platforms/linkedin-ads" className="hover:text-white transition-colors">LinkedIn Ads</Link></li>
+              <li><Link to="/platforms/amazon-ads" className="hover:text-white transition-colors">Amazon Ads</Link></li>
+              <li><Link to="/platforms/pinterest-ads" className="hover:text-white transition-colors">Pinterest Ads</Link></li>
+            </ul>
+          </div>
+          <div>
+            <p className="font-bold uppercase tracking-wider text-slate-400 mb-3 text-xs">
+              Solutions
+            </p>
+            <ul className="space-y-2 text-slate-300">
+              <li><Link to="/solutions/for-agencies" className="hover:text-white transition-colors">For Agencies</Link></li>
+              <li><Link to="/solutions/for-small-businesses" className="hover:text-white transition-colors">For Small Businesses</Link></li>
+              <li><Link to="/solutions/for-marketers" className="hover:text-white transition-colors">For Marketers</Link></li>
+            </ul>
+          </div>
+          <div>
+            <p className="font-bold uppercase tracking-wider text-slate-400 mb-3 text-xs">
+              Resources
+            </p>
+            <ul className="space-y-2 text-slate-300">
+              <li><Link to="/results" className="hover:text-white transition-colors">ROI & Results</Link></li>
+              <li><Link to="/agent" className="hover:text-white transition-colors">Autonomous AI Agent</Link></li>
+              <li><Link to="/support" className="hover:text-white transition-colors">Support Center</Link></li>
+            </ul>
           </div>
         </div>
 

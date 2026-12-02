@@ -283,6 +283,10 @@ export default function StrategicBentoSection() {
                   <img
                     src="/ados-icon.png"
                     alt="ADOS"
+                    width="44"
+                    height="44"
+                    loading="lazy"
+                    decoding="async"
                     className="w-full h-full object-contain select-none"
                   />
                 </div>

@@ -19,6 +19,8 @@ import {
 } from "lucide-react";
 import Footer from "../components/layout/Footer";
 import PlatformLogo from "../components/common/PlatformLogo";
+import SeoHead from "../components/common/SeoHead";
+import { STATIC_PUBLIC_ROUTES, buildBreadcrumbSchema } from "../seo/seoConfig";
 
 export default function PlatformsPage({ user }) {
   const navigate = useNavigate();
@@ -165,8 +167,21 @@ export default function PlatformsPage({ user }) {
 
   const current = platforms.find((p) => p.id === selectedPlatform) || platforms[0];
 
+  const meta = STATIC_PUBLIC_ROUTES.find((r) => r.path === "/platforms");
+
   return (
     <div className="relative min-h-screen w-full bg-[#fbfbfd] text-[#111113] font-['Nunito_Sans',sans-serif] selection:bg-[#ff4a22] selection:text-white overflow-x-hidden">
+      <SeoHead
+        title={meta.title}
+        description={meta.description}
+        path="/platforms"
+        schemas={[
+          buildBreadcrumbSchema([
+            { name: "Home", url: "/" },
+            { name: "Platforms", url: "/platforms" },
+          ]),
+        ]}
+      />
       {/* Ambient Lighting Accents (Light Pastel Theme) */}
       <div className="absolute top-16 left-1/2 -translate-x-1/2 w-[850px] h-[450px] bg-gradient-to-b from-blue-100/60 via-indigo-100/30 to-transparent blur-[140px] pointer-events-none" />
       <div className="absolute top-[40%] -right-32 w-[550px] h-[550px] bg-emerald-100/40 rounded-full blur-[150px] pointer-events-none" />

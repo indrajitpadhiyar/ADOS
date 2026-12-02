@@ -9,6 +9,13 @@ import StrategicBentoSection from "../components/sections/StrategicBentoSection"
 import DeviceShowcaseSection from "../components/sections/DeviceShowcaseSection";
 import MaximizeEfficiencySection from "../components/sections/MaximizeEfficiencySection";
 import AiAgentSection from "../components/sections/AiAgentSection";
+import SeoHead from "../components/common/SeoHead";
+import {
+  STATIC_PUBLIC_ROUTES,
+  buildOrganizationSchema,
+  buildWebSiteSchema,
+  buildSoftwareApplicationSchema,
+} from "../seo/seoConfig";
 
 export default function HomePage({ user }) {
   const navigate = useNavigate();
@@ -45,8 +52,20 @@ export default function HomePage({ user }) {
     };
   }, []);
 
+  const homeMeta = STATIC_PUBLIC_ROUTES.find((r) => r.path === "/");
+
   return (
     <div className="relative w-full min-h-screen bg-[#fafbfc] text-[#121214] font-['Nunito_Sans',sans-serif] selection:bg-slate-900 selection:text-white overflow-hidden">
+      <SeoHead
+        title={homeMeta.title}
+        description={homeMeta.description}
+        path="/"
+        schemas={[
+          buildOrganizationSchema(),
+          buildWebSiteSchema(),
+          buildSoftwareApplicationSchema(),
+        ]}
+      />
       {/* Page 1: Hero Section */}
       <HeroSection onOpenContact={handleOpenContact} />
 

@@ -21,6 +21,14 @@ const DataDeletionPage = lazy(() => import("./pages/DataDeletionPage"));
 const AgentPage = lazy(() => import("./pages/AgentPage"));
 const ContactPage = lazy(() => import("./pages/ContactPage"));
 const SupportPage = lazy(() => import("./pages/SupportPage"));
+const FeaturesPage = lazy(() => import("./pages/FeaturesPage"));
+const PlatformDetailPage = lazy(() => import("./pages/PlatformDetailPage"));
+const SolutionPage = lazy(() => import("./pages/SolutionPage"));
+const PricingPage = lazy(() => import("./pages/PricingPage"));
+const FaqPage = lazy(() => import("./pages/FaqPage"));
+const BlogPage = lazy(() => import("./pages/BlogPage"));
+const BlogPostPage = lazy(() => import("./pages/BlogPostPage"));
+const NotFoundPage = lazy(() => import("./pages/NotFoundPage"));
 
 // Instant scroll to top on client-side route change without reloading
 function ScrollToTop() {
@@ -107,9 +115,16 @@ export default function App() {
           <Route path="/ai-agent" element={<Navigate to="/agent" replace />} />
           <Route path="/about" element={<AboutPage user={user} />} />
           <Route path="/about-us" element={<Navigate to="/about" replace />} />
-          <Route path="/product" element={<Navigate to="/" replace />} />
-          <Route path="/solutions" element={<Navigate to="/" replace />} />
-          <Route path="/solution" element={<Navigate to="/" replace />} />
+          <Route path="/product" element={<Navigate to="/features" replace />} />
+          <Route path="/solutions" element={<Navigate to="/solutions/for-agencies" replace />} />
+          <Route path="/solution" element={<Navigate to="/solutions/for-agencies" replace />} />
+          <Route path="/features" element={<FeaturesPage />} />
+          <Route path="/platforms/:slug" element={<PlatformDetailPage />} />
+          <Route path="/solutions/:slug" element={<SolutionPage />} />
+          <Route path="/pricing" element={<PricingPage />} />
+          <Route path="/faq" element={<FaqPage />} />
+          <Route path="/blog" element={<BlogPage />} />
+          <Route path="/blog/:slug" element={<BlogPostPage />} />
         </Route>
 
         {/* Authentication Page */}
@@ -221,7 +236,7 @@ export default function App() {
         {/* Dedicated Contact Us Page */}
         <Route path="/contact" element={<ContactPage user={user} />} />
         <Route path="/contact-us" element={<Navigate to="/contact" replace />} />
-        <Route path="/contect" element={<ContactPage user={user} />} />
+        <Route path="/contect" element={<Navigate to="/contact" replace />} />
         <Route path="/contect-us" element={<Navigate to="/contact" replace />} />
 
         {/* Support & Help Center Page */}
@@ -229,8 +244,8 @@ export default function App() {
         <Route path="/help" element={<Navigate to="/support" replace />} />
         <Route path="/support-center" element={<Navigate to="/support" replace />} />
 
-        {/* Catch-all redirect */}
-        <Route path="*" element={<Navigate to="/" replace />} />
+        {/* Custom 404 Page */}
+        <Route path="*" element={<><Navbar user={user} /><NotFoundPage /></>} />
       </Routes>
     </Suspense>
   </BrowserRouter>

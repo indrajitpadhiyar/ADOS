@@ -1,6 +1,7 @@
 import React, { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import FullPageAuth from "../components/FullPageAuth";
+import SeoHead from "../components/common/SeoHead";
 
 export default function AuthPage({ onLoginSuccess }) {
   const navigate = useNavigate();
@@ -68,6 +69,12 @@ export default function AuthPage({ onLoginSuccess }) {
 
   return (
     <div className="relative w-full min-h-screen">
+      <SeoHead
+        title="Sign In or Create Account | ADOS"
+        description="Sign in or create an ADOS workspace to connect your Google Ads, Meta Ads, and Snapchat Ads accounts."
+        path="/auth"
+        noindex
+      />
       {/* Quick Back to Landing Bar */}
       <div className="fixed top-4 left-4 z-50">
         {/* <button

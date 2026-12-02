@@ -71,6 +71,10 @@ export default function Navbar({ onOpenContact, onOpenAuth, onOpenDashboard, use
 
   const navLinks = [
     {
+      label: "Features",
+      to: "/features",
+    },
+    {
       label: "Platforms",
       to: "/platforms",
       badge: "5+",
@@ -82,6 +86,10 @@ export default function Navbar({ onOpenContact, onOpenAuth, onOpenDashboard, use
     {
       label: "About Agent",
       to: "/agent",
+    },
+    {
+      label: "Blog",
+      to: "/blog",
     },
     {
       label: "About Us",

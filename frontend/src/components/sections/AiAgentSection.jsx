@@ -205,6 +205,8 @@ export default function AiAgentSection({ onOpenContact, onOpenAuth }) {
               <img
                 src={agentImg}
                 alt="ADOS Autonomous AI Agent"
+                loading="lazy"
+                decoding="async"
                 className="w-full h-auto object-contain select-none pointer-events-none transform hover:scale-105 transition-transform duration-500"
               />
             </motion.div>

@@ -17,6 +17,8 @@ import {
   Award,
 } from "lucide-react";
 import Footer from "../components/layout/Footer";
+import SeoHead from "../components/common/SeoHead";
+import { STATIC_PUBLIC_ROUTES, buildBreadcrumbSchema } from "../seo/seoConfig";
 
 export default function ResultsPage({ user }) {
   const navigate = useNavigate();
@@ -100,8 +102,21 @@ export default function ResultsPage({ user }) {
     },
   ];
 
+  const meta = STATIC_PUBLIC_ROUTES.find((r) => r.path === "/results");
+
   return (
     <div className="relative min-h-screen w-full bg-[#fbfbfd] text-[#111113] font-['Nunito_Sans',sans-serif] selection:bg-[#ff4a22] selection:text-white overflow-x-hidden">
+      <SeoHead
+        title={meta.title}
+        description={meta.description}
+        path="/results"
+        schemas={[
+          buildBreadcrumbSchema([
+            { name: "Home", url: "/" },
+            { name: "Results", url: "/results" },
+          ]),
+        ]}
+      />
       {/* Ambient Lighting Accents (Light Pastel Theme) */}
       <div className="absolute top-16 left-1/2 -translate-x-1/2 w-[850px] h-[450px] bg-gradient-to-b from-amber-100/60 via-orange-100/30 to-transparent blur-[140px] pointer-events-none" />
       <div className="absolute top-[40%] -right-32 w-[550px] h-[550px] bg-emerald-100/40 rounded-full blur-[150px] pointer-events-none" />

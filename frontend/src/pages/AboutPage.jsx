@@ -18,6 +18,12 @@ import {
   Layers,
 } from "lucide-react";
 import Footer from "../components/layout/Footer";
+import SeoHead from "../components/common/SeoHead";
+import {
+  STATIC_PUBLIC_ROUTES,
+  buildBreadcrumbSchema,
+  buildOrganizationSchema,
+} from "../seo/seoConfig";
 
 export default function AboutPage({ user }) {
   const navigate = useNavigate();
@@ -71,8 +77,22 @@ export default function AboutPage({ user }) {
     },
   ];
 
+  const meta = STATIC_PUBLIC_ROUTES.find((r) => r.path === "/about");
+
   return (
     <div className="relative min-h-screen w-full bg-[#fbfbfd] text-[#111113] font-['Nunito_Sans',sans-serif] selection:bg-[#ff4a22] selection:text-white overflow-x-hidden">
+      <SeoHead
+        title={meta.title}
+        description={meta.description}
+        path="/about"
+        schemas={[
+          buildOrganizationSchema(),
+          buildBreadcrumbSchema([
+            { name: "Home", url: "/" },
+            { name: "About Us", url: "/about" },
+          ]),
+        ]}
+      />
       {/* Ambient Lighting Accents (ADOS Warm Orange Theme) */}
       <div className="absolute top-16 left-1/2 -translate-x-1/2 w-[850px] h-[450px] bg-gradient-to-b from-orange-100/70 via-amber-100/35 to-transparent blur-[140px] pointer-events-none" />
       <div className="absolute top-[40%] -left-32 w-[550px] h-[550px] bg-orange-100/40 rounded-full blur-[150px] pointer-events-none" />

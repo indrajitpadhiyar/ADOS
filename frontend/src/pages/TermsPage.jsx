@@ -1,6 +1,8 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import LegalLayout from "../components/legal/LegalLayout";
+import SeoHead from "../components/common/SeoHead";
+import { STATIC_PUBLIC_ROUTES, buildBreadcrumbSchema } from "../seo/seoConfig";
 import { ExternalLink, ArrowRight } from "lucide-react";
 
 export default function TermsPage({ user }) {
@@ -21,8 +23,22 @@ export default function TermsPage({ user }) {
     { id: "contact", label: "14. Contact" },
   ];
 
+  const meta = STATIC_PUBLIC_ROUTES.find((r) => r.path === "/terms");
+
   return (
-    <LegalLayout
+    <>
+      <SeoHead
+        title={meta.title}
+        description={meta.description}
+        path="/terms"
+        schemas={[
+          buildBreadcrumbSchema([
+            { name: "Home", url: "/" },
+            { name: "Terms of Service", url: "/terms" },
+          ]),
+        ]}
+      />
+      <LegalLayout
       user={user}
       title="ADOS Terms of Service"
       subtitle="These Terms of Service govern your access to and use of ADOS, an advertising management platform designed to help businesses connect, monitor and manage supported digital advertising accounts."
@@ -503,5 +519,6 @@ export default function TermsPage({ user }) {
         </div>
       </section>
     </LegalLayout>
+    </>
   );
 }

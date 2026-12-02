@@ -1,0 +1,71 @@
+# ADOS (Ad Operating System) - Search & AI Crawler Policy
+# Production Domain: https://ados.online
+
+# Google Search
+User-agent: Googlebot
+Allow: /
+Disallow: /dashboard
+Disallow: /ad-accounts
+Disallow: /campaigns
+Disallow: /reports
+Disallow: /settings
+Disallow: /auth
+Disallow: /api/
+
+# Microsoft Bing & Copilot Search
+User-agent: Bingbot
+Allow: /
+Disallow: /dashboard
+Disallow: /ad-accounts
+Disallow: /campaigns
+Disallow: /reports
+Disallow: /settings
+Disallow: /auth
+Disallow: /api/
+
+# OpenAI ChatGPT Search Discovery (Search Indexer - Allowed for Public Pages)
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /dashboard
+Disallow: /ad-accounts
+Disallow: /campaigns
+Disallow: /reports
+Disallow: /settings
+Disallow: /auth
+Disallow: /api/
+
+# Perplexity AI Search
+User-agent: PerplexityBot
+Allow: /
+Disallow: /dashboard
+Disallow: /ad-accounts
+Disallow: /campaigns
+Disallow: /reports
+Disallow: /settings
+Disallow: /auth
+Disallow: /api/
+
+# OpenAI Model Training Crawler (Separated from Search Discovery)
+User-agent: GPTBot
+Allow: /blog/
+Allow: /faq
+Disallow: /dashboard
+Disallow: /ad-accounts
+Disallow: /campaigns
+Disallow: /reports
+Disallow: /settings
+Disallow: /auth
+Disallow: /api/
+
+# Default Crawler Policy
+User-agent: *
+Allow: /
+Disallow: /dashboard
+Disallow: /ad-accounts
+Disallow: /campaigns
+Disallow: /reports
+Disallow: /settings
+Disallow: /auth
+Disallow: /api/
+
+Sitemap: https://ados.online/sitemap.xml

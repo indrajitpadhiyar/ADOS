@@ -145,8 +145,12 @@ app.use(mongoSanitize);
 app.use(cookieParser(env.COOKIE_SECRET));
 
 /**
- * 8. Global API Rate Limiter
+ * 8. Global API Rate Limiter & Crawler Prevention Headers
  */
+app.use(["/api", "/auth"], (req, res, next) => {
+  res.setHeader("X-Robots-Tag", "noindex, nofollow");
+  next();
+});
 app.use("/api", apiLimiter);
 
 /**

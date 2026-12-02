@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import DashboardLayout from "../components/layout/DashboardLayout";
 import DashboardOverviewSection from "../components/sections/DashboardOverviewSection";
+import SeoHead from "../components/common/SeoHead";
 
 export default function DashboardPage({ user, onLogout }) {
   const [dateRange, setDateRange] = useState("LAST_30_DAYS");
@@ -25,6 +26,12 @@ export default function DashboardPage({ user, onLogout }) {
       searchQuery={searchQuery}
       onSearchChange={setSearchQuery}
     >
+      <SeoHead
+        title="Overview Dashboard | ADOS"
+        description="ADOS private advertising analytics dashboard."
+        path="/dashboard"
+        noindex
+      />
       <DashboardOverviewSection
         user={user}
         dateRange={dateRange}

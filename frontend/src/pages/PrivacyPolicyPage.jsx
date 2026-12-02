@@ -1,6 +1,8 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import LegalLayout from "../components/legal/LegalLayout";
+import SeoHead from "../components/common/SeoHead";
+import { STATIC_PUBLIC_ROUTES, buildBreadcrumbSchema } from "../seo/seoConfig";
 import {
   ExternalLink,
   Mail,
@@ -26,8 +28,22 @@ export default function PrivacyPolicyPage({ user }) {
     { id: "contact-us", label: "12. Contact Us" },
   ];
 
+  const meta = STATIC_PUBLIC_ROUTES.find((r) => r.path === "/privacy-policy");
+
   return (
-    <LegalLayout
+    <>
+      <SeoHead
+        title={meta.title}
+        description={meta.description}
+        path="/privacy-policy"
+        schemas={[
+          buildBreadcrumbSchema([
+            { name: "Home", url: "/" },
+            { name: "Privacy Policy", url: "/privacy-policy" },
+          ]),
+        ]}
+      />
+      <LegalLayout
       user={user}
       title="ADOS Privacy Policy"
       subtitle="This Privacy Policy explains how ADOS collects, uses, stores, and protects personal information when you use our advertising management services and centralized dashboard."
@@ -574,5 +590,6 @@ export default function PrivacyPolicyPage({ user }) {
         </div>
       </section>
     </LegalLayout>
+    </>
   );
 }
